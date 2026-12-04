@@ -179,11 +179,16 @@ struct HomeScreen: View {
 
     private var homeHero: some View {
         ZStack(alignment: .bottomLeading) {
-            Image(OfficialSiteImages.beninAction)
-                .resizable()
-                .scaledToFill()
+            // The fill image must not size the layout: its ideal width is wider
+            // than the screen and used to stretch the whole Home column.
+            Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: 300)
+                .overlay(
+                    Image(OfficialSiteImages.beninAction)
+                        .resizable()
+                        .scaledToFill()
+                )
                 .clipped()
 
             LinearGradient(
