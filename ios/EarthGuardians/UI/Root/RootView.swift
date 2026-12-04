@@ -86,7 +86,7 @@ struct RootView: View {
     @Environment(\.colorScheme) private var systemScheme
 
     @StateObject private var router = Router()
-    @State private var tab: Tab = .home
+    @State private var tab: Tab = RootView.launchTab()
     @State private var homePath = NavigationPath()
     @State private var eventsPath = NavigationPath()
     @State private var storiesPath = NavigationPath()
@@ -114,7 +114,23 @@ struct RootView: View {
             }
             .egOnChange(graph.routeBus.pending) { consumePendingRoute() }
             .egOnChange(graph.onboarded) { consumePendingRoute() }
+            .task {
+                // Backstop: the launch route can be posted before the tab stacks exist.
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                consumePendingRoute()
+            }
         }
+    }
+
+    /// CI/test knob: `-eg_launch_route <tab>` selects the first tab directly so
+    /// screenshots never depend on the async route-bus timing.
+    private static func launchTab() -> Tab {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-eg_launch_route"), i + 1 < args.count,
+           let t = Tab(rawValue: args[i + 1]) {
+            return t
+        }
+        return .home
     }
 
     private func wireRouter() {
