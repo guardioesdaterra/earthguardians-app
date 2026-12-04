@@ -152,6 +152,13 @@ private val EG_MAPS_FORM_GUARD_SCRIPT = """
     })();
 """.trimIndent()
 
+/** Mirrors the PWA's EGMapsEmbed: crews and grants open the official 2D or globe page, "All Maps" the home page. */
+private fun egMapsUrl(tab: Int, globe: Boolean): String {
+    if (tab >= 2) return EG_MAPS_HOME_URL
+    val page = if (tab == 0) "active-crews" else "project-grants"
+    return "https://$EG_MAPS_HOST/EG-Maps/$page${if (globe) "/3d" else ""}?hideAll=true"
+}
+
 private fun isAllowedEgMapsUrl(uri: Uri): Boolean {
     val path = uri.path ?: return false
     val encodedPath = uri.encodedPath?.lowercase(Locale.ROOT) ?: return false
@@ -198,6 +205,8 @@ internal fun MapsScreen(
     var state by remember { mutableStateOf<NativeMapsState>(NativeMapsState.Loading) }
     var experience by remember { mutableIntStateOf(0) }
     var tab by remember { mutableIntStateOf(0) }
+    // 0 = 2D, 1 = globe: same as the PWA's 2D/3D dock on the embedded EG-Maps view.
+    var depth by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf<MapSelection?>(null) }
     // Bumping this key re-runs the (local, no-network) repository load after a failure.
@@ -222,8 +231,24 @@ internal fun MapsScreen(
             onSelect = { experience = it },
             modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
         )
+        // Same Crews / Project Grants / All Maps tabs as the PWA, in both experiences.
+        EgSegmentedControl(
+            options = listOf("Crews", "Project Grants", "All Maps"),
+            selectedIndex = tab,
+            onSelect = { tab = it; query = ""; selected = null },
+            modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
+        )
         if (experience == 1) {
+            if (tab < 2) {
+                EgSegmentedControl(
+                    options = listOf("2D", "3D"),
+                    selectedIndex = depth,
+                    onSelect = { depth = it },
+                    modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
+                )
+            }
             EGMapsHomeWebView(
+                url = egMapsUrl(tab, depth == 1),
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
@@ -232,14 +257,9 @@ internal fun MapsScreen(
                     .navigationBarsPadding(),
             )
         } else {
-            EgSegmentedControl(
-                options = listOf("Crews", "Project Grants", "All Maps"),
-                selectedIndex = tab,
-                onSelect = { tab = it; query = ""; selected = null },
-                modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-            )
             if (tab == 2) {
                 EGMapsHomeWebView(
+                    url = EG_MAPS_HOME_URL,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
@@ -331,7 +351,7 @@ private fun ErrorMaps(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun EGMapsHomeWebView(modifier: Modifier = Modifier) {
+private fun EGMapsHomeWebView(url: String, modifier: Modifier = Modifier) {
     val documentStartScriptSupported = remember {
         WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
     }
@@ -376,7 +396,8 @@ private fun EGMapsHomeWebView(modifier: Modifier = Modifier) {
                         url?.let { !isAllowedEgMapsUrl(Uri.parse(it)) } ?: true
                 }
                 webChromeClient = WebChromeClient()
-                loadUrl(EG_MAPS_HOME_URL)
+                loadUrl(url)
+                tag = url
             }
         }
         DisposableEffect(webView, lifecycleOwner) {
@@ -397,7 +418,17 @@ private fun EGMapsHomeWebView(modifier: Modifier = Modifier) {
                 webView.destroy()
             }
         }
-        AndroidView(factory = { webView }, modifier = modifier)
+        AndroidView(
+            factory = { webView },
+            modifier = modifier,
+            // Reload only when the tab or 2D/3D choice changed.
+            update = { view ->
+                if (view.tag != url) {
+                    view.tag = url
+                    view.loadUrl(url)
+                }
+            },
+        )
     } else {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Text(
