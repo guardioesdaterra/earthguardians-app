@@ -33,15 +33,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - site: main
-            ref: main
-            subpath: ''
-          - site: dev
-            ref: dev
-            subpath: 'dev/'
-    # PRs only need the one build of the PR's own code (the "main" slot).
-    if: github.event_name != 'pull_request' || matrix.site == 'main'
+        # PRs only need one build of the PR's own code (the "main" slot).
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"site":"main","ref":"main","subpath":""}]' || '[{"site":"main","ref":"main","subpath":""},{"site":"dev","ref":"dev","subpath":"dev/"}]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
