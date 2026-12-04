@@ -247,7 +247,8 @@ private struct CrewsMapScreen: View {
 
     private var filteredLocations: [CrewLocation] { locations.filter { matches($0.searchText) } }
     private var filteredRegions: [CrewRegion] { regions.filter { matches($0.searchText) } }
-    private var showsRegionAggregates: Bool { region.span.longitudeDelta >= crewRegionAggregationLongitudeSpan }
+    // One marker per crew location at every zoom level (no region aggregation).
+    private var showsRegionAggregates: Bool { false }
     private var crewLegendText: String {
         if showsRegionAggregates {
             let active = filteredRegions.reduce(0) { $0 + $1.activeCrews }

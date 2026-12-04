@@ -118,6 +118,9 @@ private const val EG_MAPS_HOST = "guardioesdaterra.github.io"
 private const val EG_MAPS_PATH = "/EG-Maps"
 private const val NEARBY_CREW_MAX_DISTANCE_KM = 150.0
 private const val REGION_AGGREGATION_LONGITUDE_SPAN_DEGREES = 45.0
+
+// Product decision: every crew is drawn as its own marker at all zoom levels.
+private val SHOW_REGION_AGGREGATES: Boolean get() = false
 private val EG_MAPS_FORM_GUARD_SCRIPT = """
     (() => {
       const isAllowed = (value) => {
@@ -895,7 +898,7 @@ private class NativeMapController {
         markers.clear()
         val currentData = data ?: return
         if (mode == MapMode.Crews) {
-            if (visibleLongitudeSpan(currentMap) >= REGION_AGGREGATION_LONGITUDE_SPAN_DEGREES) {
+            if (SHOW_REGION_AGGREGATES && visibleLongitudeSpan(currentMap) >= REGION_AGGREGATION_LONGITUDE_SPAN_DEGREES) {
                 currentData.regions.filter(::matches).forEach { region ->
                     add(currentMap, "region:${region.id}", region.region, region.latitude, region.longitude, MarkerAppearance.RegionAggregate)
                 }
