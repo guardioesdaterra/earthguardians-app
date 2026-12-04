@@ -1,8 +1,13 @@
 name: Web app — GitHub Pages
 
+# One Pages site, two builds (same pattern as EG-Maps and social-media):
+#   main -> https://guardioesdaterra.github.io/earthguardians-app/       (unchanged)
+#   dev  -> https://guardioesdaterra.github.io/earthguardians-app/dev/   (test site)
+# Pages serves one artifact per repo, so every non-PR run builds BOTH branches
+# and ships them together. Pull requests build only, exactly as before.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - 'web/**'
       - '.github/workflows/web-pages.yml'
@@ -13,7 +18,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: pages-${{ github.ref }}
+  # PRs keep per-ref groups; every deploying run shares one group so two
+  # branch pushes never race to publish the same site.
+  group: ${{ github.event_name == 'pull_request' && format('pages-{0}', github.ref) || 'pages-site' }}
   cancel-in-progress: true
 
 permissions:
@@ -21,11 +28,19 @@ permissions:
 
 jobs:
   build:
-    name: Nuxt SSG + PWA
+    name: Nuxt SSG + PWA (${{ matrix.site }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # PRs only need one build of the PR's own code (the "main" slot).
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"site":"main","ref":"main","subpath":""}]' || '[{"site":"main","ref":"main","subpath":""},{"site":"dev","ref":"dev","subpath":"dev/"}]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # PR: the PR merge commit. Otherwise: the branch this slot builds.
+          ref: ${{ github.event_name == 'pull_request' && github.ref || matrix.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -46,11 +61,13 @@ jobs:
       - name: Configure project-site base path
         env:
           NUXT_APP_BASE_URL: ${{ vars.NUXT_APP_BASE_URL }}
+          SUBPATH: ${{ matrix.subpath }}
         run: |
           BASE="${NUXT_APP_BASE_URL:-/${GITHUB_REPOSITORY#*/}/}"
           case "$BASE" in */) ;; *) BASE="$BASE/" ;; esac
+          BASE="${BASE}${SUBPATH}"
           echo "NUXT_APP_BASE_URL=$BASE" >> "$GITHUB_ENV"
-          echo "Building with base URL: $BASE"
+          echo "Building ${{ matrix.site }} with base URL: $BASE"
 
       - name: Install web dependencies
         working-directory: web
@@ -68,19 +85,59 @@ jobs:
         working-directory: web
         run: npm run generate
 
+      - name: Verify generated site (base URL, manifest, icons)
+        working-directory: web
+        run: node scripts/check-generated-site.mjs .output/public "$NUXT_APP_BASE_URL"
+
       - name: Prepare GitHub Pages artifact
         run: |
           test -f web/.output/public/index.html
-          touch web/.output/public/.nojekyll
+
+      - name: Upload site artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ matrix.site }}
+          path: web/.output/public
+          include-hidden-files: true
+          retention-days: 1
+
+  assemble:
+    name: Assemble combined site
+    if: github.event_name != 'pull_request' && !cancelled() && needs.build.result != 'cancelled'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download main site
+        id: dl-main
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: site-main
+          path: _site
+
+      - name: Download dev site
+        id: dl-dev
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dev
+          path: _site/dev
+
+      - name: Verify structure (main is required, dev is best effort)
+        run: |
+          test -f _site/index.html || { echo "::error::main site missing, refusing to deploy"; exit 1; }
+          if [ -f _site/dev/index.html ]; then echo "dev site included at /dev/"; else echo "::warning::dev build missing; deploying main only"; fi
+          touch _site/.nojekyll
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: web/.output/public
+          path: _site
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    needs: assemble
     runs-on: ubuntu-latest
     permissions:
       pages: write
