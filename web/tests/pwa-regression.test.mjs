@@ -15,6 +15,7 @@ const expectedRoutes = [
   '/more',
   '/settings',
   '/notifications',
+  '/donate',
   '/manifest.webmanifest',
 ]
 

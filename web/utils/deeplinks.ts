@@ -1,4 +1,4 @@
-export type Screen = 'home' | 'events' | 'stories' | 'maps' | 'more' | 'settings' | 'notifications' | 'event' | 'post' | 'section'
+export type Screen = 'home' | 'events' | 'stories' | 'maps' | 'more' | 'settings' | 'notifications' | 'donate' | 'event' | 'post' | 'section'
 
 export interface AppDestination {
   screen: Screen
@@ -7,7 +7,7 @@ export interface AppDestination {
 
 const tabs: Record<string, Screen> = {
   home: 'home', events: 'events', stories: 'stories', maps: 'maps', more: 'more',
-  settings: 'settings', notifications: 'notifications', event: 'event', post: 'post', section: 'section',
+  settings: 'settings', notifications: 'notifications', donate: 'donate', event: 'event', post: 'post', section: 'section',
 }
 
 function rawArgument(input: string, key: string): string | undefined {
@@ -62,6 +62,15 @@ function parseIdentifier(value: string): AppDestination {
 
 /** Resolve a website URL, a native custom URI, or a web page argument. */
 export function parseAppRoute(input: string): AppDestination {
+  const destination = resolveRoute(input)
+  // The official donate page always opens the native Donate screen.
+  if (destination.screen === 'section' && /^https?:\/\/(www\.)?earthguardians\.org\/donate\/?([?#].*)?$/i.test(destination.argument || '')) {
+    return { screen: 'donate' }
+  }
+  return destination
+}
+
+function resolveRoute(input: string): AppDestination {
   let url: URL
   try {
     url = new URL(input, 'https://app.earthguardians.org/')
@@ -89,9 +98,10 @@ export function parseAppRoute(input: string): AppDestination {
   const hostname = url.hostname.toLowerCase().replace(/^www\./, '')
   if (hostname === 'earthguardians.org') {
     const path = url.pathname
+    if (path === '/donate' || path === '/donate/') return { screen: 'donate' }
     if (path.startsWith('/events/')) return { screen: 'event', argument: url.toString() }
     if (path.startsWith('/earthguardian-blog/')) return { screen: 'post', argument: url.toString() }
-    if (path !== '/' && !['/events', '/stories', '/maps', '/more', '/settings', '/notifications'].includes(path)) {
+    if (path !== '/' && !['/events', '/stories', '/maps', '/more', '/settings', '/notifications', '/donate'].includes(path)) {
       return { screen: 'section', argument: url.toString() }
     }
   }

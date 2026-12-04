@@ -30,3 +30,11 @@ test('preserves a percent-encoded nested page argument', () => {
   const input = `/?page=section&u=${encodeURIComponent(pageURL)}`
   assert.deepEqual(parseAppRoute(input), { screen: 'section', argument: pageURL })
 })
+
+test('donate URLs and links open the native donate screen', () => {
+  for (const input of ['https://www.earthguardians.org/donate', 'https://earthguardians.org/donate/', 'earthguardians://donate', '/?page=donate',
+    `/?page=section&u=${encodeURIComponent('https://www.earthguardians.org/donate')}`]) {
+    assert.deepEqual(parseAppRoute(input), { screen: 'donate' }, input)
+  }
+  assert.equal(parseAppRoute('https://www.earthguardians.org/donate-now').screen, 'section')
+})

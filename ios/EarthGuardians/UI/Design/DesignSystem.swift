@@ -234,6 +234,7 @@ public struct EgSearchField: View {
                 .strokeBorder(focused ? palette.eco : palette.outline, lineWidth: focused ? 1.6 : 1)
         )
         .animation(.easeOut(duration: 0.18), value: focused)
+        .padding(.horizontal, 20)
     }
 }
 

@@ -26,7 +26,7 @@ struct MoreScreen: View {
                 content(extras: dynamicExtras(from: urls))
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.topo))
     }
 
     @ViewBuilder
@@ -46,6 +46,7 @@ struct MoreScreen: View {
                     HeaderTileButton(systemImage: "bell", label: "Notifications", action: openNotifications)
                     HeaderTileButton(systemImage: "gearshape.fill", label: "Settings", action: openSettings)
                 }
+                .padding(.trailing, 20)
 
                 EgSearchField(value: $query, placeholder: "Search the whole site…")
 

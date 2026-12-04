@@ -79,7 +79,7 @@ struct EventDetailScreen: View {
                 }
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.topo))
         .sheet(item: $shareItem) { url in
             ActivityShareSheet(items: [url])
         }

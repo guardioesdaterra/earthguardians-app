@@ -63,6 +63,8 @@ import org.earthguardians.app.graph.AppGraph
 import org.earthguardians.app.graph.Deeplinks
 import org.earthguardians.app.graph.LocalAppGraph
 import org.earthguardians.app.ui.design.EgRadius
+import org.earthguardians.app.ui.design.egPatternBackground
+import org.earthguardians.app.ui.design.egPatternForRoute
 import org.earthguardians.app.ui.design.rememberTapHaptic
 import org.earthguardians.app.ui.events.EventsScreen
 import org.earthguardians.app.ui.events.EventDetailScreen
@@ -155,7 +157,7 @@ private fun MainTabs(graph: AppGraph) {
     val currentRoute = currentEntry?.destination?.route
     val barVisible = currentRoute in bottomDestinations.map { it.route }
 
-    Column(Modifier.fillMaxSize().background(egPalette.background)) {
+    Column(Modifier.fillMaxSize().egPatternBackground(egPatternForRoute(currentRoute))) {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,

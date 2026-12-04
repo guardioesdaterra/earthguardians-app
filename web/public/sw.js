@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
       void caches.open(CACHE).then((cache) => cache.put(request, cloned))
     }
     return response
-  })))
+  }).catch(() => Response.error())))
 })
 
 self.addEventListener('notificationclick', (event) => {
