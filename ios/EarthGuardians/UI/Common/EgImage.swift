@@ -13,6 +13,16 @@ struct EgImage: View {
     var contentMode: ContentMode = .fill
 
     var body: some View {
+        // Size-neutral container: a `.fill` image reports a size larger than its
+        // frame, which used to widen the parent (rows/screens overflowed the
+        // device width). The overlay never takes part in layout, and the clip
+        // is applied to the container's own bounds.
+        Color.clear
+            .overlay(content)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+    }
+
+    private var content: some View {
         ZStack {
             placeholder
             if let localImageName {
@@ -34,7 +44,6 @@ struct EgImage: View {
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
     @ViewBuilder
