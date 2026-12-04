@@ -10,6 +10,8 @@ struct MapsScreen: View {
     let openURL: (String) -> Void
     @State private var selection = 0
     @State private var experience = 0
+    /// Depth of the embedded EG-Maps view (0 = 2D, 1 = Globe), same as the PWA's 2D/3D dock.
+    @State private var depth = 0
     @State private var focusedCrew: CrewLocation?
     @State private var focusedProject: ProjectGrant?
 
@@ -18,15 +20,17 @@ struct MapsScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 LargeTitle("Maps", subtitle: "Crews and projects caring for our shared home.")
                 EgSegmented(options: ["Native", "EG-Maps"], selection: $experience)
-                if experience == 0 {
-                    EgSegmented(options: ["Crews", "Project Grants", "All Maps"], selection: $selection)
+                // Same Crews / Project Grants / All Maps tabs as the PWA, in both experiences.
+                EgSegmented(options: ["Crews", "Project Grants", "All Maps"], selection: $selection)
+                if experience == 1 && selection < 2 {
+                    EgSegmented(options: ["2D", "3D"], selection: $depth)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
 
             if experience == 1 {
-                MapsHomeWebView()
+                MapsHomeWebView(url: egMapsURL(tab: selection, globe: depth == 1))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: EGRadius.card, style: .continuous))
                     .padding(.horizontal, 12)
@@ -42,7 +46,7 @@ struct MapsScreen: View {
                     selection = 0
                 }
             } else {
-                MapsHomeWebView()
+                MapsHomeWebView(url: egMapsHomeURL)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: EGRadius.card, style: .continuous))
                     .padding(.horizontal, 12)
@@ -54,6 +58,14 @@ struct MapsScreen: View {
 }
 
 private let egMapsHomeURL = URL(string: "https://guardioesdaterra.github.io/EG-Maps/")!
+
+/// Mirrors the PWA's EGMapsEmbed: crews and grants open the official 2D or globe page, "All Maps" the home page.
+private func egMapsURL(tab: Int, globe: Bool) -> URL {
+    guard tab < 2 else { return egMapsHomeURL }
+    let page = tab == 0 ? "active-crews" : "project-grants"
+    let suffix = globe ? "/3d" : ""
+    return URL(string: "https://guardioesdaterra.github.io/EG-Maps/\(page)\(suffix)?hideAll=true") ?? egMapsHomeURL
+}
 
 private func isAllowedEGMapsURL(_ url: URL) -> Bool {
     guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -74,6 +86,8 @@ private func isAllowedEGMapsURL(_ url: URL) -> Bool {
 }
 
 private struct MapsHomeWebView: UIViewRepresentable {
+    let url: URL
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -83,13 +97,22 @@ private struct MapsHomeWebView: UIViewRepresentable {
         webView.isOpaque = false
         webView.scrollView.backgroundColor = .clear
         webView.allowsBackForwardNavigationGestures = true
-        webView.load(URLRequest(url: egMapsHomeURL))
+        context.coordinator.loadedURL = url
+        webView.load(URLRequest(url: url))
         return webView
     }
 
-    func updateUIView(_ webView: WKWebView, context: Context) {}
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        // Reload only when the tab or 2D/3D choice changed, not on every SwiftUI refresh.
+        if context.coordinator.loadedURL != url {
+            context.coordinator.loadedURL = url
+            webView.load(URLRequest(url: url))
+        }
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
+        var loadedURL: URL?
+
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction,
