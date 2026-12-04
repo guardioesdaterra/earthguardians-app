@@ -1,7 +1,7 @@
 import pages from './nativePages.json'
 
 export interface NativeBlock {
-  t: 'img' | 'h' | 'p' | 'ul' | 'q' | 'btn' | 'cards'
+  t: 'img' | 'h' | 'p' | 'ul' | 'q' | 'btn' | 'cards' | 'acc' | 'marq' | 'hr'
   x?: string
   l?: number
   u?: string
@@ -12,7 +12,7 @@ export interface NativeBlock {
   cap?: string
   items?: any[]
 }
-export interface NativePageData { title: string, desc: string, skipped: Record<string, number>, blocks: NativeBlock[] }
+export interface NativePageData { title: string, desc: string, hero: NativeBlock | null, eyebrow: string, heading: string, skipped: Record<string, number>, blocks: NativeBlock[] }
 
 export const nativePages = pages as unknown as Record<string, NativePageData>
 export const DONATE_URL = 'https://www.earthguardians.org/donate'
@@ -35,4 +35,8 @@ export function nativeSlug(url?: string): string | undefined {
 
 export function isDonateUrl(url?: string): boolean {
   return egPath(url) === '/donate'
+}
+
+export function isEgUrl(url?: string): boolean {
+  return egPath(url) !== undefined && /^https?:/i.test(url || '')
 }
