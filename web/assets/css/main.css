@@ -382,3 +382,34 @@ p { color: var(--muted); line-height: 1.55; }
 .back-link { display: inline-flex; align-items: center; min-height: 44px; margin: -14px 0; padding: 0 12px 0 0; }
 .text-button { min-height: 44px; padding: 0 8px; }
 .home-section-heading a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px -8px; padding: 0 8px; }
+
+/* Native pages converted from earthguardians.org */
+.native-page { display: grid; gap: 16px; }
+.native-hero { overflow: hidden; border-radius: 22px; background: var(--surface-2); }
+.native-hero-image { display: block; width: 100%; max-height: 260px; object-fit: cover; }
+.native-hero-copy { padding: 18px 20px 22px; }
+.native-hero-copy h1 { margin: 0 0 8px; font-size: clamp(28px, 7vw, 40px); line-height: 1.08; }
+.native-hero-copy p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.native-body { display: grid; gap: 14px; max-width: 720px; }
+.native-h1 { margin: 18px 0 0; font-size: 24px; line-height: 1.15; }
+.native-h2 { margin: 10px 0 0; font-size: 18px; line-height: 1.25; }
+.native-p { margin: 0; font-size: 15.5px; line-height: 1.65; }
+.native-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.55; }
+.native-quote { margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--green); font-size: 17px; font-style: italic; line-height: 1.55; }
+.native-figure { margin: 0; overflow: hidden; border-radius: 16px; background: var(--surface-2); }
+.native-figure img { display: block; width: 100%; height: auto; }
+.native-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.native-card { margin: 0; overflow: hidden; border-radius: 16px; background: var(--surface-2); }
+.native-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.native-card figcaption { padding: 10px 12px 12px; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.native-cta { justify-self: start; text-align: center; }
+.native-note a { color: inherit; font-weight: 700; }
+@media (min-width: 720px) { .native-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Donate screen: official page in a frame */
+.donate-page { display: flex; flex-direction: column; gap: 10px; width: min(calc(100% - 24px), 1060px); height: calc(100dvh - 118px - env(safe-area-inset-bottom)); margin: 0 auto; padding-top: 12px; }
+.donate-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.donate-frame { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.donate-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.donate-help a, .donate-notice a { color: inherit; font-weight: 700; }
+

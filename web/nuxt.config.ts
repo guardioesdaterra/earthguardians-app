@@ -53,7 +53,7 @@ export default defineNuxtConfig({
       // All app pages are listed below; crawling query links can treat nested
       // external deep-link URLs as prerender cache keys.
       crawlLinks: false,
-      routes: ['/', '/events', '/stories', '/maps', '/more', '/settings', '/notifications', '/manifest.webmanifest'],
+      routes: ['/', '/events', '/stories', '/maps', '/more', '/settings', '/notifications', '/donate', '/manifest.webmanifest'],
       ignore: ['/api'],
     },
   },
