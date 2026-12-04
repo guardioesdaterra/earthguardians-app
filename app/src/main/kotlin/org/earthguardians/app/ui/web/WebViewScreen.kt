@@ -1,5 +1,7 @@
 package org.earthguardians.app.ui.web
 
+import org.earthguardians.app.ui.design.EgPattern
+import org.earthguardians.app.ui.design.egPatternBackground
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.webkit.WebChromeClient
@@ -7,7 +9,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import org.earthguardians.app.graph.AppGraph
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -96,7 +97,7 @@ internal fun WebViewScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background)
+            .egPatternBackground(EgPattern.Leaves)
             .statusBarsPadding(),
     ) {
         Row(

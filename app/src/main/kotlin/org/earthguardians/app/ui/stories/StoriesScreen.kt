@@ -5,7 +5,6 @@ import android.content.Intent
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,7 +48,9 @@ import org.earthguardians.app.data.model.EgPost
 import org.earthguardians.app.data.model.FeedUiState
 import org.earthguardians.app.graph.AppGraph
 import org.earthguardians.app.ui.common.PostRowCard
+import org.earthguardians.app.ui.design.EgPattern
 import org.earthguardians.app.ui.design.EgSearchField
+import org.earthguardians.app.ui.design.egPatternBackground
 import org.earthguardians.app.ui.design.EgPill
 import org.earthguardians.app.ui.design.EmptyState
 import org.earthguardians.app.ui.design.FailedState
@@ -183,7 +184,7 @@ internal fun StoryReaderScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background)
+            .egPatternBackground(EgPattern.Leaves)
             .statusBarsPadding(),
     ) {
         Row(

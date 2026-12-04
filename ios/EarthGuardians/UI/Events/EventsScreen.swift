@@ -39,7 +39,7 @@ struct EventsScreen: View {
                 eventList(feed)
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.leaves))
     }
 
     @ViewBuilder

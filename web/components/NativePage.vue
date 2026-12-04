@@ -28,11 +28,12 @@ function split(caption?: string) {
   return i > 0 ? { name: text.slice(0, i + 1), role: text.slice(i + 1).trim() } : { name: text, role: '' }
 }
 const solid = (text?: string, url?: string) => isDonateUrl(url) || /^(donate|join|book|sign up)/i.test(text || '')
+const patternVars = computed(() => ({ '--native-pattern': `url(${base}patterns/${Object.keys(nativePages).indexOf(props.slug) % 2 ? 'leaves' : 'topo'}-light.svg)` }))
 const logoSrc = `${base}official-home/eg_brand_mark_on_dark.png`
 </script>
 
 <template>
-  <section v-if="page" class="native-page">
+  <section v-if="page" class="native-page" :style="patternVars">
     <div class="native-bar">
       <NuxtLink to="/more" aria-label="Back to More">← More</NuxtLink>
       <span class="native-wordmark"><img :src="logoSrc" alt="">Earth Guardians</span>

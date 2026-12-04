@@ -10,6 +10,17 @@ const { unreadCount } = useEgNotifications()
 const base = String(config.app.baseURL || '/').replace(/\/?$/, '/')
 const logoSrc = computed(() => `${base}official-home/eg_brand_mark_on_${resolvedTheme.value}.png`)
 const screen = computed(() => parseAppRoute(route.fullPath).screen)
+// Background line art: Topo Contours and Leaf Scatter alternate by tab order
+// (home topo, events leaves, stories topo, maps leaves, more topo). A screen
+// pushed from a tab, and the donate frame, use the other pattern.
+const patternByScreen: Record<string, 'topo' | 'leaves'> = {
+  home: 'topo', events: 'leaves', stories: 'topo', maps: 'leaves', more: 'topo', donate: 'leaves',
+  event: 'topo', post: 'leaves', section: 'leaves', settings: 'leaves', notifications: 'leaves',
+}
+const patternStyle = computed(() => {
+  const name = patternByScreen[screen.value] || 'topo'
+  return { '--pattern-url': `url(${base}patterns/${name}-${resolvedTheme.value}.svg)` }
+})
 const showHomeHeader = computed(() => screen.value === 'home')
 const showBottomNav = computed(() => ['home', 'events', 'stories', 'maps', 'donate', 'more'].includes(screen.value))
 const notificationLabel = computed(() => unreadCount.value ? `Notifications, ${unreadCount.value} unread` : 'Notifications')
@@ -25,7 +36,7 @@ const navigation = [
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'app-shell--home': showHomeHeader }">
+  <div class="app-shell" :class="{ 'app-shell--home': showHomeHeader }" :style="patternStyle">
     <header v-if="showHomeHeader" class="app-header" aria-label="Earth Guardians">
       <NuxtLink class="brand" to="/" aria-label="Earth Guardians home">
         <img class="brand-mark" :src="logoSrc" alt="" width="38" height="38">

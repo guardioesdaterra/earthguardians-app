@@ -53,7 +53,7 @@ struct MapsScreen: View {
                     .padding(.bottom, 8)
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.leaves))
     }
 }
 

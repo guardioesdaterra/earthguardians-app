@@ -105,7 +105,7 @@ struct SettingsScreen: View {
             }
             .padding(.top, 4)
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.leaves))
     }
 
     static var version: String {

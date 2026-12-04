@@ -77,7 +77,7 @@ struct SiteWebView: View {
                 onHistoryChange: { canGoBackInWeb = $0 }
             )
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.leaves))
         .sheet(item: $shareBox) { box in
             ActivityShareSheet(items: [box.text])
         }
