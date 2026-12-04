@@ -18,6 +18,7 @@ const routeFiles = [
   'more/index.html',
   'settings/index.html',
   'notifications/index.html',
+  'donate/index.html',
 ]
 const staticFiles = [
   'manifest.webmanifest',
