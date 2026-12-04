@@ -59,7 +59,7 @@ struct NotificationsScreen: View {
                 }
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.leaves))
     }
 }
 

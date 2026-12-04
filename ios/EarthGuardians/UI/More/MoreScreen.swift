@@ -26,7 +26,7 @@ struct MoreScreen: View {
                 content(extras: dynamicExtras(from: urls))
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.topo))
     }
 
     @ViewBuilder

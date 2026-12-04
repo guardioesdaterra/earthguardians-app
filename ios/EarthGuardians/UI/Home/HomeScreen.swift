@@ -62,7 +62,7 @@ struct HomeScreen: View {
                     )
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.topo))
     }
 
     // MARK: Ready content

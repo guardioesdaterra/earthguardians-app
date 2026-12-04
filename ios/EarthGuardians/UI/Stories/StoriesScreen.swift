@@ -40,7 +40,7 @@ struct StoriesScreen: View {
                 storyList(feed)
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.topo))
     }
 
     @ViewBuilder
@@ -146,7 +146,7 @@ struct StoryReaderScreen: View {
                 Spacer()
             }
         }
-        .background(palette.background.ignoresSafeArea())
+        .background(EGPatternBackground(.leaves))
         .sheet(item: $shareBox) { box in
             ActivityShareSheet(items: [box.text])
         }
