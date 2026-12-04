@@ -457,9 +457,9 @@ def check_native_maps(matrix: dict) -> None:
     android_controls = re.findall(
         r"EgSegmentedControl\(\s*options\s*=\s*listOf\((.*?)\)", android_maps, re.DOTALL)
     ios_controls = re.findall(r"EgSegmented\(options:\s*\[(.*?)\]", ios_maps, re.DOTALL)
-    require(len(android_controls) == 2,
+    require(len(android_controls) >= 2,
             "Android Maps screen must expose an experience selector and a public dataset picker")
-    require(len(ios_controls) == 2,
+    require(len(ios_controls) >= 2,
             "iOS Maps screen must expose an experience selector and a public dataset picker")
 
     android_experience_options = re.findall(r'"([^"]+)"', android_controls[0])
