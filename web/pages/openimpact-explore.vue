@@ -13,22 +13,13 @@ onMounted(async () => {
   } catch { error.value = true } finally { pending.value = false }
 })
 const egProjects = computed(() => eco.value.projects.filter((p: any) => p.eg))
-const coalition = computed(() => eco.value.projects.filter((p: any) => !p.eg))
 const activeCrews = computed(() => crews.value.filter(c => c.active))
 const crewCountryList = computed(() => crewCountries(crews.value))
 
-const showCoalition = ref(false)
-const showJunk = ref(false)
-const q = ref(''); const country = ref('')
-const hiddenCount = computed(() => coalition.value.filter(isJunkProject).length)
-const coalitionShown = computed(() => filterProjects(showJunk.value ? coalition.value : coalition.value.filter((p: any) => !isJunkProject(p)), { q: q.value }))
-const nextEvents = computed(() => upcoming(eco.value.events).slice(0, 6))
 
 const selected = ref<any>(null)
-const crewsShown = computed(() => (country.value ? crews.value.filter(c => c.country === country.value) : crews.value))
-const crewDots = computed(() => crewsShown.value.flatMap(c => { const p = mapXY(c.lat, c.lon); return p ? [{ ...c, ...p }] : [] }))
+const crewDots = computed(() => crews.value.flatMap(c => { const p = mapXY(c.lat, c.lon); return p ? [{ ...c, ...p }] : [] }))
 const egDots = computed(() => egProjects.value.flatMap((p: any) => p.places.flatMap((a: any) => { const m = mapXY(a.lat, a.lon); return m ? [{ title: p.title, groupId: p.groupId, ...m }] : [] })))
-const coalDots = computed(() => (showCoalition.value ? coalitionShown.value.flatMap((p: any) => p.places.flatMap((a: any) => { const m = mapXY(a.lat, a.lon); return m ? [{ title: p.title, ...m }] : [] })) : []))
 const placeOf = (p: any) => [...new Set(p.places.map((a: any) => a.country).filter(Boolean))].join(', ') || 'Place not listed'
 const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 function downloadIcs(e: any) {
@@ -50,10 +41,6 @@ function downloadIcs(e: any) {
       </div>
     </section>
     <div class="page-heading"><div><span class="eyebrow">Open Impact</span><component :is="group ? 'h2' : 'h1'">Earth Guardians, on the map</component></div></div>
-    <p class="notice">
-      Our crews around the world and our projects on Open Impact. This is a saved copy of public pages, not live.
-      To join or create anything, go to Open Impact.
-    </p>
     <p v-if="error" class="notice" role="alert">The saved data could not be loaded. You can still open Open Impact.</p>
     <p v-else-if="pending" class="notice" role="status">Loading…</p>
     <template v-else>
@@ -68,7 +55,6 @@ function downloadIcs(e: any) {
         <div class="oi-mapwrap">
           <svg v-if="outline" class="oi-svg" :viewBox="`0 0 ${outline.w} ${outline.h}`" role="group" aria-label="World map of Earth Guardians crews and projects" data-oi="map">
             <path class="oi-land" :d="outline.d" />
-            <circle v-for="d in coalDots" :key="'k' + d.x + d.y + d.title" class="oi-pt oi-pt--coal" :cx="d.x" :cy="d.y" r="2.4" />
             <circle v-for="d in crewDots" :key="'c' + d.id" class="oi-pt" :class="d.active ? 'oi-pt--crew' : 'oi-pt--off'" :cx="d.x" :cy="d.y" r="3.4"
               tabindex="0" role="button" :aria-label="`${d.name}, ${d.country}`" @click="selected = { title: d.name, sub: d.country + (d.active ? '' : ' (inactive)') }" @keydown.enter="selected = { title: d.name, sub: d.country }" />
             <g v-for="d in egDots" :key="'p' + d.title" tabindex="0" role="button" :aria-label="d.title" @click="selected = { title: d.title, sub: 'Open Impact project', href: groupUrl(d.groupId) }">
@@ -81,9 +67,7 @@ function downloadIcs(e: any) {
           <template v-if="selected"><strong>{{ selected.title }}</strong> · {{ selected.sub }}<a v-if="selected.href" :href="selected.href" target="_blank" rel="noopener noreferrer"> Open ↗</a></template>
           <template v-else>Tap a dot to see the crew.</template>
         </p>
-        <p class="oi-legend"><i class="oi-key oi-key--crew" /> active crew · <i class="oi-key oi-key--off" /> inactive · <i class="oi-key oi-key--proj" /> Open Impact project<template v-if="showCoalition"> · <i class="oi-key oi-key--coal" /> other organisations</template> · <a :href="EG_MAPS_URL" target="_blank" rel="noopener noreferrer">Open EG-Maps ↗</a></p>
-        <div class="oi-filters"><select v-model="country" aria-label="Country"><option value="">All countries</option><option v-for="[c, n] in crewCountryList" :key="c" :value="c">{{ c }} ({{ n }})</option></select></div>
-        <div v-if="country" class="oi-crewlist"><span v-for="c in crewsShown" :key="c.id" class="oi-chip">{{ c.name }}</span></div>
+        <div class="oi-cta-wrap"><a class="oi-egmaps" :href="EG_MAPS_URL" target="_blank" rel="noopener noreferrer" data-oi="egmaps">EG MAPS</a></div>
       </section>
 
       <section class="settings-card oi-card" aria-labelledby="oi-eg">
@@ -94,29 +78,12 @@ function downloadIcs(e: any) {
         <p v-if="!egProjects.length" class="oi-empty">No saved Earth Guardians entries.</p>
       </section>
 
-      <section class="settings-card oi-card oi-opt" aria-labelledby="oi-more">
-        <h2 id="oi-more" class="oi-h">Wider coalition</h2>
-        <label class="oi-check"><input v-model="showCoalition" type="checkbox" data-oi="coalition-toggle"> Also show projects by other organisations on Open Impact ({{ coalition.length - hiddenCount }})</label>
-        <template v-if="showCoalition">
-          <p class="oi-empty">These are not Earth Guardians projects. They belong to other organisations in the same coalition.</p>
-          <div class="oi-filters"><input v-model="q" class="search-field" type="search" placeholder="Search coalition projects…" aria-label="Search coalition projects">
-            <label v-if="hiddenCount" class="oi-check"><input v-model="showJunk" type="checkbox"> Show test entries ({{ hiddenCount }} hidden)</label></div>
-          <a v-for="p in coalitionShown.slice(0, 40)" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="coalition">
-            <span><strong>{{ p.title }}</strong><small>{{ placeOf(p) }}</small></span><span class="oi-go">Open ↗</span>
-          </a>
-          <h3 v-if="nextEvents.length" class="oi-h3">Coalition events coming up</h3>
-          <div v-for="e in nextEvents" :key="e.id" class="oi-row">
-            <span><strong>{{ e.title }}</strong><small>{{ fmt(e.start) }}</small></span>
-            <button class="oi-go oi-btn" type="button" @click="downloadIcs(e)">Add to calendar</button>
-          </div>
-        </template>
-      </section>
     </template>
   </div>
 </template>
 
 <style scoped>
-.iyi { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; min-height: 380px; display: flex; align-items: flex-end; background: var(--surface-2); }
+.iyi { position: relative; isolation: isolate; overflow: hidden; border-radius: 36px; min-height: 380px; display: flex; align-items: flex-end; background: var(--surface-2); }
 .iyi-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 30%; }
 .iyi-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.92) 100%); }
 .iyi-body { padding: 24px 22px 22px; color: #fff; max-width: 760px; }
@@ -125,7 +92,12 @@ function downloadIcs(e: any) {
 .iyi-tag { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.9); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .iyi-cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--green); color: #000; font-weight: 700; text-decoration: none; }
 @media (min-width: 720px) { .iyi { min-height: 460px; } .iyi-body { padding: 36px; } .iyi-tag { font-size: 16px; -webkit-line-clamp: 5; } }
-.oi-card { padding: 4px 0; }
+.oi-card { padding: 6px 0; border-radius: 32px; overflow: hidden; }
+.oi-stats div { border-radius: 28px !important; }
+.oi-mapwrap { border-radius: 26px !important; }
+.oi-row { margin: 6px 12px; border: 1px solid var(--line); border-radius: 22px; }
+.oi-cta-wrap { display: flex; justify-content: center; padding: 6px 18px 18px; }
+.oi-egmaps { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 36px; border-radius: 999px; background: var(--green); color: #000; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
 .oi-h { margin: 0; padding: 14px 18px 6px; font-size: 15px; }
 .oi-h small { margin-left: 6px; color: var(--muted); font-weight: 500; }
 .oi-h3 { margin: 0; padding: 14px 18px 6px; font-size: 14px; border-top: 1px solid var(--line); }
@@ -143,7 +115,7 @@ function downloadIcs(e: any) {
 .oi-pt--proj { fill: #ff9f0a; stroke: var(--surface); stroke-width: 1.2; }
 .oi-pt--proj-ring { fill: none; stroke: #ff9f0a; stroke-width: 1.4; opacity: .6; }
 .oi-pt:focus-visible { stroke: var(--ink); stroke-width: 2; }
-.oi-pick { margin: 0; padding: 8px 18px 0; min-height: 28px; font-size: 14px; }
+.oi-pick { margin: 0; padding: 8px 18px 12px; min-height: 28px; font-size: 14px; }
 .oi-legend { margin: 0; padding: 4px 18px 12px; font-size: 13px; color: var(--muted); }
 .oi-key { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 0; border-radius: 50%; vertical-align: middle; }
 .oi-key--crew { background: var(--green); } .oi-key--off { border: 1.5px solid var(--green); } .oi-key--proj { background: #ff9f0a; } .oi-key--coal { background: var(--muted); }
