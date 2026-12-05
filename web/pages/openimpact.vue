@@ -41,7 +41,7 @@ const empty = computed(() => !snapshot.value.groups.length && !snapshot.value.pr
         <h2 id="oi-projects" class="oi-h">Projects <small>{{ projects.length }}</small></h2>
         <component :is="p.url ? 'a' : 'div'" v-for="p in projects" :key="p.id" class="oi-row" :href="p.url || undefined" :target="p.url ? '_blank' : undefined" rel="noopener noreferrer" data-oi="project">
           <span><strong>{{ p.name }}</strong><small v-if="p.description">{{ p.description }}</small></span>
-          <span v-if="p.url" class="oi-go">Open ↗</span>
+          <span v-if="p.url" class="oi-go">Group ↗</span>
         </component>
       </section>
       <div v-if="!groups.length && !projects.length" class="feed-empty-state" role="status"><strong>No matches</strong><span>Try a different phrase.</span></div>

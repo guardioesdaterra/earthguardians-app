@@ -1,0 +1,1 @@
+Apply to Android/iOS bridges: replace the list body {"PageNumber":1,"PageSize":50} with the verified bodies above, and use /public/group/listwithfilter + /public/projecti/listwithfilter in the allowlist. Item id key is "Id" (parsers already accept it). Needs a profile id: use 1474 for the EG snapshot.

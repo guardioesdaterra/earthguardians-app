@@ -30,7 +30,9 @@ export function normalizeSnapshot(raw) {
     const name = firstStr(p, ['name', 'title'])
     if (!name) return []
     const id = Number(p.id ?? p.projectId)
-    return [{ id: Number.isFinite(id) ? id : -(idx + 1), name, description: firstStr(p, ['description', 'tagline', 'summary']), url: safeOiUrl(p.url) }]
+    const gid = Number(p.groupId)
+    const url = safeOiUrl(p.url) || (Number.isFinite(gid) ? oiJoinUrl(gid) : '')
+    return [{ id: Number.isFinite(id) ? id : -(idx + 1), name, description: firstStr(p, ['description', 'tagline', 'summary']), url }]
   })
   return {
     generatedAt: str(o.generatedAt),
