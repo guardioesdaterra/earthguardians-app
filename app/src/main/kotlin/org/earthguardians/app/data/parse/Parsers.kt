@@ -1,3 +1,9 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/data/parse/Parsers.kt
+ * @notes A truncated feed must surface as an exception instead of silently returning fewer items than the feed promised. [near: var depth = 0]
+ * @notes Only these element types own buffered text; nested markup inside the (CDATA-wrapped) description/content must not wipe the buffer mid-tag. [near: val handled = setOf("item", "title", "link", "de]
+ * @notes XmlPullParser stops at end-of-stream even with open elements — a non-zero depth here means the feed XML is malformed/truncated. [near: if (depth > 0) throw XmlPullParserException("Une]
+ */
 package org.earthguardians.app.data.parse
 
 import org.xmlpull.v1.XmlPullParser
@@ -38,11 +44,7 @@ object RssParser {
         val items = mutableListOf<RssItem>()
         var current: MutableRssItem? = null
         var text = StringBuilder()
-        // A truncated feed must surface as an exception instead of silently
-        // returning fewer items than the feed promised.
         var depth = 0
-        // Only these element types own buffered text; nested markup inside the
-        // (CDATA-wrapped) description/content must not wipe the buffer mid-tag.
         val handled = setOf("item", "title", "link", "description", "encoded", "pubDate", "category")
 
         var event = parser.eventType
@@ -87,8 +89,6 @@ object RssParser {
             }
             event = parser.next()
         }
-        // XmlPullParser stops at end-of-stream even with open elements — a
-        // non-zero depth here means the feed XML is malformed/truncated.
         if (depth > 0) throw XmlPullParserException("Unexpected end of document — feed XML is truncated", parser, null)
         return items
     }

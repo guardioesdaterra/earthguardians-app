@@ -1,3 +1,11 @@
+/**
+ * ios/Packages/EGCore/Sources/EGCore/Deeplinks.swift
+ * @notes / External URL → in-app route identifier ("home"? | "event?e=…" | "post?u=…" | "section?u=…"). [near: public static func parseRoute(_ uriString: Strin]
+ * @notes Custom scheme: earthguardians://<target>[?args] [near: if uriString.hasPrefix("earthguardians://") {]
+ * @notes There is one page URL argument. Keep its nested '&' query and '#fragment' intact by treating everything after the key as value. [near: let valueStart = query.index(start, offsetBy: ma]
+ * @notes A raw URL can contain %20 and literal '+'. Leave it untouched; only decode a fully escaped URL supplied by an existing shortcut. [near: let value = isFullyEncodedWebURL ? Deeplinks.dec]
+ * @notes Web app links: every page of the site opens in the themed in-app browser. [near: if uriString.lowercased().hasPrefix("http://") |]
+ */
 import Foundation
 
 /// Pure deep-link routing shared by the app entry point, notifications and tests.
@@ -20,13 +28,11 @@ public enum Deeplinks {
         return value.removingPercentEncoding ?? value
     }
 
-    /// External URL → in-app route identifier ("home"? | "event?e=…" | "post?u=…" | "section?u=…").
     public static func parseRoute(_ uriString: String?) -> String? {
         guard let uriString = uriString?.trimmingCharacters(in: .whitespacesAndNewlines), !uriString.isEmpty else {
             return nil
         }
 
-        // Custom scheme: earthguardians://<target>[?args]
         if uriString.hasPrefix("earthguardians://") {
             let rest = uriString
                 .droppingPrefix("earthguardians://")
@@ -46,14 +52,10 @@ public enum Deeplinks {
                 guard let start = keyStarts.first(where: { query[$0...].hasPrefix(marker) }) else {
                     return nil
                 }
-                // There is one page URL argument. Keep its nested '&' query and
-                // '#fragment' intact by treating everything after the key as value.
                 let valueStart = query.index(start, offsetBy: marker.count)
                 let raw = String(query[valueStart...])
                 let lower = raw.lowercased()
                 let isFullyEncodedWebURL = lower.hasPrefix("http%3a%2f%2f") || lower.hasPrefix("https%3a%2f%2f")
-                // A raw URL can contain %20 and literal '+'. Leave it untouched;
-                // only decode a fully escaped URL supplied by an existing shortcut.
                 let value = isFullyEncodedWebURL ? Deeplinks.decode(raw) : raw
                 let normalized = Deeplinks.encode(value)
                 return "\(path)?\(key)=\(normalized)"
@@ -65,7 +67,6 @@ public enum Deeplinks {
             return nil
         }
 
-        // Web app links: every page of the site opens in the themed in-app browser.
         if uriString.lowercased().hasPrefix("http://") || uriString.lowercased().hasPrefix("https://") {
             let host = URLComponents(string: uriString)?.host?.lowercased() ?? ""
             if host == "www.earthguardians.org" || host == "earthguardians.org" {

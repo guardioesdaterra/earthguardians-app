@@ -1,3 +1,7 @@
+/**
+ * ios/Packages/EGCore/Sources/EGCore/Models.swift
+ * @notes / Squarespace exposes RSS per collection page. [near: public static let blogFeedRSS = "\(siteURL)/eart]
+ */
 import Foundation
 
 /// URL roots of the Earth Guardians ecosystem.
@@ -5,7 +9,6 @@ public enum SitePaths {
     public static let siteURL = "https://www.earthguardians.org"
     public static let sitemapURL = "\(siteURL)/sitemap.xml"
 
-    /// Squarespace exposes RSS per collection page.
     public static let blogFeedRSS = "\(siteURL)/earthguardian-blog?format=RSS"
     public static let eventsFeedRSS = "\(siteURL)/events?format=RSS"
 }

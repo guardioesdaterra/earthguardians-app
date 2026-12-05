@@ -1,3 +1,9 @@
+/**
+ * ios/EarthGuardians/UI/More/MoreScreen.swift
+ * @notes ── Fully dynamic sitemap index ───────────────────────── [near: if let extras, !extras.isEmpty {]
+ * @notes / Top-level pages the live sitemap knows that the curated catalog doesn't / (new site content appears here automatically — same rule as Android). [near: private func dynamicExtras(from urls: [String]) ]
+ * @notes Chips instead of a row wall: scannable, dense, still fully tappable. [near: LazyVGrid(]
+ */
 import SwiftUI
 import EGCore
 
@@ -70,7 +76,6 @@ struct MoreScreen: View {
                     }
                 }
 
-                // ── Fully dynamic sitemap index ─────────────────────────
                 if let extras, !extras.isEmpty {
                     SitemapIndexCard(extras: extras, openURL: openURL)
                 } else if extras == nil {
@@ -97,8 +102,6 @@ struct MoreScreen: View {
         }
     }
 
-    /// Top-level pages the live sitemap knows that the curated catalog doesn't
-    /// (new site content appears here automatically — same rule as Android).
     private func dynamicExtras(from urls: [String]) -> [String] {
         let curated = Set(SiteCatalog.sections.map(\.path))
         return urls
@@ -214,7 +217,6 @@ private struct SitemapIndexCard: View {
                 .foregroundColor(palette.muted)
                 .lineLimit(2)
 
-            // Chips instead of a row wall: scannable, dense, still fully tappable.
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 110), spacing: 6)],
                 alignment: .leading,

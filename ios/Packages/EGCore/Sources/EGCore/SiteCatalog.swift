@@ -1,3 +1,16 @@
+/**
+ * ios/Packages/EGCore/Sources/EGCore/SiteCatalog.swift
+ * @notes MARK: Who We Are [near: all.append(SiteSection(title: "Our Story", subti]
+ * @notes MARK: Our People — live director & speaker profiles [near: all.append(SiteSection(title: "Catherine K. Mong]
+ * @notes Youth Council speaker profiles (sub-collection pages) [near: all.append(SiteSection(title: "Leala Pourier", s]
+ * @notes MARK: Get Involved [near: all.append(SiteSection(title: "Join or Start a C]
+ * @notes MARK: Programs & Maps (EG-Maps integration) [near: all.append(SiteSection(title: "EG-Maps", subtitl]
+ * @notes MARK: Resources [near: all.append(SiteSection(title: "Your Resources", ]
+ * @notes MARK: More [near: all.append(SiteSection(title: "Contact Us", subt]
+ * @notes / Fast lookup by path (without leading slash). [near: public static func byPath(_ path: String) -> Sit]
+ * @notes / Paths featured on the Home bento. [near: public static let featuredPaths = ["crews", "tak]
+ * @notes / Mission stats (from the 2024 impact report). [near: public enum Impact {]
+ */
 import Foundation
 
 /**
@@ -11,7 +24,6 @@ public enum SiteCatalog {
 
     public static let sections: [SiteSection] = {
         var all: [SiteSection] = []
-        // MARK: Who We Are
         all.append(SiteSection(title: "Our Story", subtitle: "From frontlines to the UN", path: "our-story", group: .about, accent: .neutral))
         all.append(SiteSection(title: "Our Team", subtitle: "Youth at the helm", path: "eg-team", group: .about, accent: .neutral))
         all.append(SiteSection(title: "Our Impact", subtitle: "Reports, wins and metrics", path: "eg-impact", group: .about, accent: .green))
@@ -19,7 +31,6 @@ public enum SiteCatalog {
         all.append(SiteSection(title: "Board of Directors", subtitle: "Governance with purpose", path: "board-of-directors", group: .about, accent: .neutral))
         all.append(SiteSection(title: "Jobs", subtitle: "Work for the movement", path: "jobs", group: .about, accent: .neutral))
 
-        // MARK: Our People — live director & speaker profiles
         all.append(SiteSection(title: "Catherine K. Mongella", subtitle: "Executive Director · speaker", path: "catherine-mongella-speakersbureau", group: .people, accent: .neutral))
         all.append(SiteSection(title: "Tyler Massias", subtitle: "Director, Speakers Bureau & public policy", path: "tyler-massias", group: .people, accent: .neutral))
         all.append(SiteSection(title: "Marlow Baines", subtitle: "Co-Youth Director · poet & organizer", path: "marlow", group: .people, accent: .neutral))
@@ -28,12 +39,10 @@ public enum SiteCatalog {
         all.append(SiteSection(title: "Sebi Medina-Tayac", subtitle: "Indigenous Youth Initiative Director", path: "sebi", group: .people, accent: .green))
         all.append(SiteSection(title: "Moudjiba Zakari", subtitle: "Global Crew Director", path: "moudjbath", group: .people, accent: .neutral))
         all.append(SiteSection(title: "Rejoice", subtitle: "Africa program coordinator & speaker", path: "rejoice-speakersbureau", group: .people, accent: .neutral))
-        // Youth Council speaker profiles (sub-collection pages)
         all.append(SiteSection(title: "Leala Pourier", subtitle: "Youth Council · social media lead", path: "youth-councils/leala-pourier-speakersbureau", group: .people, accent: .green))
         all.append(SiteSection(title: "Nina Berglund", subtitle: "Youth Council · land & water defender", path: "youth-councils/nina-berglund", group: .people, accent: .green))
         all.append(SiteSection(title: "Maya Lazzaro", subtitle: "Youth Council · communications director", path: "youth-councils/maya-lazzaro", group: .people, accent: .green))
 
-        // MARK: Get Involved
         all.append(SiteSection(title: "Join or Start a Crew", subtitle: "Your local circle of guardians", path: "crews", group: .involve, accent: .green))
         all.append(SiteSection(title: "Crews Hub", subtitle: "Agency, community and collective action", path: "crews-2", group: .involve, accent: .green))
         all.append(SiteSection(title: "Sign Up Your Crew", subtitle: "Register an existing crew", path: "crews-sign-up-1", group: .involve, accent: .neutral))
@@ -57,13 +66,11 @@ public enum SiteCatalog {
         all.append(SiteSection(title: "Birthday Pledge", subtitle: "Celebrate by giving back", path: "birthday-pledge", group: .involve, accent: .neutral))
         all.append(SiteSection(title: "Join the Revolution", subtitle: "The movement awaits", path: "jointherevolution", group: .involve, accent: .red))
 
-        // MARK: Programs & Maps (EG-Maps integration)
         all.append(SiteSection(title: "EG-Maps", subtitle: "The interactive guardian map", path: "eg-maps", group: .explore, accent: .green))
         all.append(SiteSection(title: "Endangered Species Map", subtitle: "Species on the edge, region by region", path: "endangered-species-map", group: .explore, accent: .green))
         all.append(SiteSection(title: "Grant Map", subtitle: "Micro-grants on the atlas", path: "eg-grants", group: .explore, accent: .green))
         all.append(SiteSection(title: "Our Programs", subtitle: "Crews, grants, trainings", path: "eg-programs", group: .explore, accent: .neutral))
 
-        // MARK: Resources
         all.append(SiteSection(title: "Your Resources", subtitle: "Everything you need", path: "eg-resources", group: .resources, accent: .neutral))
         all.append(SiteSection(title: "Guides & Toolkits", subtitle: "Project guides to act with", path: "eg-projectguides-toolkits", group: .resources, accent: .neutral))
         all.append(SiteSection(title: "Project Grants", subtitle: "Micro-grants for crews", path: "project-grants", group: .resources, accent: .green))
@@ -74,7 +81,6 @@ public enum SiteCatalog {
         all.append(SiteSection(title: "Waste Reduction", subtitle: "Sustainable solutions guide", path: "sustainable-solutions-waste-reduction", group: .resources, accent: .green))
         all.append(SiteSection(title: "Recipe Contest", subtitle: "Cook for the climate", path: "recipe-contest", group: .resources, accent: .neutral))
 
-        // MARK: More
         all.append(SiteSection(title: "Contact Us", subtitle: "We reply, we're human", path: "contact", group: .utility, accent: .neutral))
         all.append(SiteSection(title: "Subscribe", subtitle: "Newsletter, monthly", path: "subscribe", group: .utility, accent: .neutral))
         all.append(SiteSection(title: "Thank You, Donor", subtitle: "A little gratitude landing", path: "thank-you-for-becoming-a-giver", group: .utility, accent: .neutral))
@@ -83,7 +89,6 @@ public enum SiteCatalog {
         return all
     }()
 
-    /// Fast lookup by path (without leading slash).
     public static func byPath(_ path: String) -> SiteSection? {
         sections.first { $0.path == path.trimmingCharacters(in: CharacterSet(charactersIn: "/")) }
     }
@@ -92,12 +97,10 @@ public enum SiteCatalog {
         byPath(String(url.dropFirst(SitePaths.siteURL.count)))
     }
 
-    /// Paths featured on the Home bento.
     public static let featuredPaths = ["crews", "take-action", "eg-maps", "eg-impact", "donate", "eg-resources"]
 
     public static let featured: [SiteSection] = featuredPaths.compactMap { byPath($0) }
 
-    /// Mission stats (from the 2024 impact report).
     public enum Impact {
         public static let directlyImpacted = "1M+"
         public static let impactedLabel = "people directly\nimpacted"

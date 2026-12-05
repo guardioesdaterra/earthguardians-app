@@ -1,3 +1,7 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/design/EgPattern.kt
+ * @notes Tile is 200dp on screen whatever the density (assets are 600px). [near: val px = (200f * density).toInt().coerceAtLeast(]
+ */
 package org.earthguardians.app.ui.design
 
 import androidx.compose.runtime.Composable
@@ -44,7 +48,6 @@ fun Modifier.egPatternBackground(pattern: EgPattern): Modifier {
     val source = ImageBitmap.imageResource(resId)
     val density = LocalDensity.current.density
     val brush = remember(resId, density) {
-        // Tile is 200dp on screen whatever the density (assets are 600px).
         val px = (200f * density).toInt().coerceAtLeast(1)
         val scaled = android.graphics.Bitmap.createScaledBitmap(source.asAndroidBitmap(), px, px, true).asImageBitmap()
         ShaderBrush(ImageShader(scaled, TileMode.Repeated, TileMode.Repeated))

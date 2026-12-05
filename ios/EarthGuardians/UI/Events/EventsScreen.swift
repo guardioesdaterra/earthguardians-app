@@ -1,3 +1,7 @@
+/**
+ * ios/EarthGuardians/UI/Events/EventsScreen.swift
+ * @notes / Every tab's NavigationStack resolves the same Route enum into the same / detail screens — one shared destination table. [near: @ViewBuilder]
+ */
 import SwiftUI
 import EGCore
 
@@ -108,8 +112,6 @@ private struct EventRowCard: View {
 // MARK: - Shared detail destinations (identical across all tab stacks)
 
 extension View {
-    /// Every tab's NavigationStack resolves the same Route enum into the same
-    /// detail screens — one shared destination table.
     @ViewBuilder
     func appDestinations() -> some View {
         navigationDestination(for: Route.self) { route in

@@ -1,3 +1,8 @@
+/**
+ * web/components/QueryDestination.vue
+ * @notes Native event details use a two-hour fallback because the RSS feed has no duration field. [near: const end = start + 2 * 60 * 60 * 1000]
+ * @notes Mobile browsers may defer consuming the object URL until after the click task. [near: window.setTimeout(() => URL.revokeObjectURL(href]
+ */
 <script setup lang="ts">
 import type { AppDestination } from '../utils/deeplinks'
 import { displayDate, useEgFeed } from '../composables/useEgFeed'
@@ -19,6 +24,16 @@ const readerHtml = computed(() => {
   if (!post.value) return ''
   const body = sanitizeStoryHtml(post.value.contentHtml || '').trim()
   return body || sanitizeStoryHtml(post.value.teaser || '').trim()
+})
+
+// The feed teaser is often the whole article as plain text. Show it above the
+// reader only when the body does not already contain it.
+const showTeaser = computed(() => {
+  const teaser = post.value?.teaser?.trim()
+  if (!teaser) return false
+  const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
+  const probe = plain(teaser).slice(0, 80)
+  return !probe || !plain(readerHtml.value).includes(probe)
 })
 
 function sectionTitle(url?: string) {
@@ -100,7 +115,6 @@ function formatUtc(value: number) {
 function downloadCalendar() {
   if (!event.value?.startsAt) return
   const start = event.value.startsAt
-  // Native event details use a two-hour fallback because the RSS feed has no duration field.
   const end = start + 2 * 60 * 60 * 1000
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Earth Guardians//Events//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
@@ -122,7 +136,6 @@ function downloadCalendar() {
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
-  // Mobile browsers may defer consuming the object URL until after the click task.
   window.setTimeout(() => URL.revokeObjectURL(href), 30_000)
   shareStatus.value = 'Calendar file requested. Check your downloads if it does not open.'
 }
@@ -166,7 +179,7 @@ useHead({ title: computed(() => `${title.value} · Earth Guardians`) })
       <img v-if="image" class="story-reader-image" :src="image" :alt="title">
       <span class="card-meta">{{ date }} · Earth Guardians story</span>
       <h1>{{ title }}</h1>
-      <p v-if="post.teaser" class="story-reader-teaser">{{ post.teaser }}</p>
+      <p v-if="showTeaser" class="story-reader-teaser">{{ post.teaser }}</p>
       <div class="reader-controls" role="group" aria-label="Reading text size">
         <span>Text size</span>
         <button type="button" aria-label="Decrease text size" :disabled="readerScale <= 85" @click="readerScale -= 5">A−</button>

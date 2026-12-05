@@ -1,3 +1,9 @@
+/**
+ * ios/EarthGuardians/UI/More/SettingsScreen.swift
+ * @notes ── Appearance ────────────────────────────────────────── [near: GlassCard {]
+ * @notes ── Notifications ─────────────────────────────────────── [near: GlassCard {]
+ * @notes ── About ─────────────────────────────────────────────── [near: GlassCard {]
+ */
 import SwiftUI
 import UIKit
 import EGCore
@@ -18,7 +24,6 @@ struct SettingsScreen: View {
                 }
                 .padding(.horizontal, 12)
 
-                // ── Appearance ──────────────────────────────────────────
                 GlassCard {
                     Text("Appearance")
                         .font(.system(size: 18, weight: .bold))
@@ -36,7 +41,6 @@ struct SettingsScreen: View {
                 }
                 .padding(.horizontal, 20)
 
-                // ── Notifications ───────────────────────────────────────
                 GlassCard {
                     HStack(spacing: 8) {
                         Image(systemName: "bell.badge.fill")
@@ -65,7 +69,6 @@ struct SettingsScreen: View {
                 }
                 .padding(.horizontal, 20)
 
-                // ── About ───────────────────────────────────────────────
                 GlassCard {
                     HStack(spacing: 8) {
                         Image(systemName: "globe")

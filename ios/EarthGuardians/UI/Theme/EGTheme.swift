@@ -1,3 +1,7 @@
+/**
+ * ios/EarthGuardians/UI/Theme/EGTheme.swift
+ * @notes self.init delegation — a bare Color(…) expression is an unused result and leaves self uninitialized (same class as EGWidgets). [near: self.init(]
+ */
 import SwiftUI
 
 /**
@@ -64,8 +68,6 @@ public struct EGPalette: Equatable {
 
 public extension Color {
     init(hex: UInt32) {
-        // self.init delegation — a bare Color(…) expression is an unused
-        // result and leaves self uninitialized (same class as EGWidgets).
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255,
             green: Double((hex >> 8) & 0xFF) / 255,
