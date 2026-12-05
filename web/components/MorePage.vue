@@ -56,6 +56,7 @@ const groups: SiteGroup[] = [
     { title: 'Public Project Grants Map', subtitle: 'Explore public grant records · not the manager portal', path: 'eg-grants', internal: '/maps?layer=grants' },
     { title: 'Endangered Species Map', subtitle: 'Species on the edge, region by region', path: 'endangered-species-map' },
     { title: 'Our Programs', subtitle: 'Crews, grants, trainings', path: 'eg-programs' },
+    { title: 'Open Impact', subtitle: 'Groups and projects (saved copy, links to the live site)', path: 'open-impact', internal: '/openimpact' },
   ] },
   { title: 'Resources', entries: [
     { title: 'Your Resources', subtitle: 'Everything you need', path: 'eg-resources' },

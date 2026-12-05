@@ -3,6 +3,6 @@
 // Pure helpers live in web/utils/openimpact.mjs (auto-imported by Nuxt, unit-tested with node --test).
 export async function useOpenImpact() {
   const base = useRuntimeConfig().app.baseURL
-  const { data } = await useFetch<unknown>(`${base}data/openimpact-snapshot.json`, { default: () => ({}) })
-  return { snapshot: computed(() => normalizeSnapshot(data.value)), joinUrl: oiJoinUrl }
+  const { data, pending, error } = await useFetch<unknown>(`${base}data/openimpact-snapshot.json`, { default: () => ({}) })
+  return { snapshot: computed(() => normalizeSnapshot(data.value)), pending, error, joinUrl: oiJoinUrl, createUrl: oiCreateUrl }
 }
