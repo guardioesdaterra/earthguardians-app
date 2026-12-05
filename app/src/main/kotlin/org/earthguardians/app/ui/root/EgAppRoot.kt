@@ -1,11 +1,3 @@
-/**
- * app/src/main/kotlin/org/earthguardians/app/ui/root/EgAppRoot.kt
- * @notes Only until DataStore's first emission — a fresh install maps to `false`, so this splash can never strand (see PrefsRepository). [near: null -> Box(Modifier.fillMaxSize().background(eg]
- * @notes Consume external arrivals (notification taps, site links, shortcuts). [near: LaunchedEffect(navController) {]
- * @notes A swallowed failure here once blanked the WebView screens: navigate() throwing left the route unused with zero evidence. [near: runCatching { navController.navigate(route) { la]
- * @notes Navigation query arguments are already URI-decoded once; decoding them again would corrupt escaped characters inside the page URL. [near: composable(]
- * @notes iOS-style selection indicator: a small red pip under the active tab. [near: Box(]
- */
 package org.earthguardians.app.ui.root
 
 import androidx.compose.animation.AnimatedVisibility
@@ -131,6 +123,8 @@ fun EgAppRoot(graph: AppGraph) {
     EGAppTheme(mode) {
         val onboarded by graph.prefs.onboarded.collectAsState(initial = null)
         when (onboarded) {
+            // Only until DataStore's first emission — a fresh install maps to
+            // `false`, so this splash can never strand (see PrefsRepository).
             null -> Box(Modifier.fillMaxSize().background(egPalette.background))
             false -> OnboardingScreen(
                 graph = graph,
@@ -146,9 +140,12 @@ private fun MainTabs(graph: AppGraph) {
     val navController = rememberNavController()
     val haptic = rememberTapHaptic()
 
+    // Consume external arrivals (notification taps, site links, shortcuts).
     LaunchedEffect(navController) {
         graph.routeBus.pending.collectLatest { route ->
             if (route != null) {
+                // A swallowed failure here once blanked the WebView screens:
+                // navigate() throwing left the route unused with zero evidence.
                 runCatching { navController.navigate(route) { launchSingleTop = true } }
                     .onFailure { Log.e("EgRoute", "navigate failed for '$route'", it) }
                 graph.routeBus.consume()
@@ -209,6 +206,8 @@ private fun MainTabs(graph: AppGraph) {
                 )
             }
 
+            // Navigation query arguments are already URI-decoded once; decoding
+            // them again would corrupt escaped characters inside the page URL.
             composable(
                 Routes.EVENT_DETAIL,
                 arguments = listOf(navArgument("e") { type = NavType.StringType; defaultValue = "" }),
@@ -343,6 +342,7 @@ private fun EgBottomBar(navController: NavHostController, haptic: () -> Unit) {
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     maxLines = 1,
                 )
+                // iOS-style selection indicator: a small red pip under the active tab.
                 Box(
                     modifier = Modifier
                         .padding(top = 3.dp)

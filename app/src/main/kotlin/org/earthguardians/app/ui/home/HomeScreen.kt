@@ -1,13 +1,3 @@
-/**
- * app/src/main/kotlin/org/earthguardians/app/ui/home/HomeScreen.kt
- * @notes Hero drifts down at ~1/3 scroll speed while it is on screen — light parallax. [near: val heroParallax by remember {]
- * @notes ── Content state ────────────────────────────────────────── [near: when (val state = feed) {]
- * @notes Upcoming events carousel [near: item {]
- * @notes Stories [near: if (state.data.posts.isNotEmpty()) {]
- * @notes ── Impact stats (2×2 bento — four skinny columns crushed the labels) ── [near: item {]
- * @notes ── Make it happen ───────────────────────────────────────── [near: item {]
- * @notes ── Footer ───────────────────────────────────────────────── [near: item {]
- */
 package org.earthguardians.app.ui.home
 
 import androidx.compose.foundation.Image
@@ -106,6 +96,7 @@ internal fun HomeScreen(
     val feed by graph.content.feed.collectAsState()
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    // Hero drifts down at ~1/3 scroll speed while it is on screen — light parallax.
     val heroParallax by remember {
         derivedStateOf {
             if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset * 0.35f else 0f
@@ -158,6 +149,7 @@ internal fun HomeScreen(
                 }
             }
 
+            // ── Content state ──────────────────────────────────────────
             when (val state = feed) {
             is FeedUiState.Loading -> item {
                 Column(
@@ -194,6 +186,7 @@ internal fun HomeScreen(
                     }
                 }
 
+                // Upcoming events carousel
                 item {
                     SectionTitle(
                         title = "Upcoming",
@@ -227,6 +220,7 @@ internal fun HomeScreen(
                     }
                 }
 
+                // Stories
                 if (state.data.posts.isNotEmpty()) {
                     item {
                         SectionTitle(
@@ -246,6 +240,7 @@ internal fun HomeScreen(
             }
             }
 
+            // ── Impact stats (2×2 bento — four skinny columns crushed the labels) ──
             item {
                 SectionTitle(title = "The receipts")
                 Spacer(Modifier.height(12.dp))
@@ -264,6 +259,7 @@ internal fun HomeScreen(
                 }
             }
 
+            // ── Make it happen ─────────────────────────────────────────
             item {
                 SectionTitle(title = "Make it happen")
                 Spacer(Modifier.height(12.dp))
@@ -310,6 +306,7 @@ internal fun HomeScreen(
                 }
             }
 
+            // ── Footer ─────────────────────────────────────────────────
             item {
                 Column(
                     modifier = Modifier

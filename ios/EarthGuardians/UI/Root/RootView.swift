@@ -1,15 +1,3 @@
-/**
- * ios/EarthGuardians/UI/Root/RootView.swift
- * @notes / Builds a Route from a raw route string ("event?e=…", "home", …). [near: static func from(raw: String) -> Route? {]
- * @notes Backstop: the launch route can be posted before the tab stacks exist. [near: try? await Task.sleep(nanoseconds: 1_200_000_000]
- * @notes / CI/test knob: `-eg_launch_route <tab>` selects the first tab directly so / screenshots never depend on the async route-bus timing. [near: private static func launchTab() -> Tab {]
- * @notes MARK: Navigation helpers [near: /// Pushes onto the active tab's stack (used by ]
- * @notes / Pushes onto the active tab's stack (used by Home header buttons and / external routes that resolve to push destinations). [near: private func push(_ route: Route) {]
- * @notes MARK: External route consumption [near: private func consumePendingRoute() {]
- * @notes A cold-start route must survive the splash/onboarding gate; consuming it before the tab NavigationStacks exist silently leaves the app Home. [near: guard graph.onboarded == true, let raw = graph.r]
- * @notes Plain tab targets ("home", "events", …). [near: if let tabRoute = Tab(rawValue: raw) {]
- * @notes Detail targets always land on the tab that owns them. [near: switch route {]
- */
 import SwiftUI
 import UIKit
 import EGCore
@@ -24,6 +12,7 @@ enum Route: Hashable {
     case settings
     case notifications
 
+    /// Builds a Route from a raw route string ("event?e=…", "home", …).
     static func from(raw: String) -> Route? {
         let parts = raw.split(separator: "?", maxSplits: 1)
         let path = parts.first.map(String.init) ?? raw
@@ -126,12 +115,15 @@ struct RootView: View {
             .egOnChange(graph.routeBus.pending) { consumePendingRoute() }
             .egOnChange(graph.onboarded) { consumePendingRoute() }
             .task {
+                // Backstop: the launch route can be posted before the tab stacks exist.
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 consumePendingRoute()
             }
         }
     }
 
+    /// CI/test knob: `-eg_launch_route <tab>` selects the first tab directly so
+    /// screenshots never depend on the async route-bus timing.
     private static func launchTab() -> Tab {
         let args = ProcessInfo.processInfo.arguments
         if let i = args.firstIndex(of: "-eg_launch_route"), i + 1 < args.count,
@@ -227,6 +219,10 @@ struct RootView: View {
         splashPalette.background.ignoresSafeArea()
     }
 
+    // MARK: Navigation helpers
+
+    /// Pushes onto the active tab's stack (used by Home header buttons and
+    /// external routes that resolve to push destinations).
     private func push(_ route: Route) {
         switch activePath {
         case .home: homePath.append(route)
@@ -239,17 +235,23 @@ struct RootView: View {
 
     private var activePath: Tab { tab }
 
+    // MARK: External route consumption
+
     private func consumePendingRoute() {
+        // A cold-start route must survive the splash/onboarding gate; consuming
+        // it before the tab NavigationStacks exist silently leaves the app Home.
         guard graph.onboarded == true, let raw = graph.routeBus.pending else { return }
         graph.routeBus.consume()
         UIC.feedback()
 
+        // Plain tab targets ("home", "events", …).
         if let tabRoute = Tab(rawValue: raw) {
             switchTab(tabRoute)
             return
         }
         guard let route = Route.from(raw: raw) else { return }
 
+        // Detail targets always land on the tab that owns them.
         switch route {
         case .event:
             switchTab(.events)

@@ -1,13 +1,3 @@
-/**
- * ios/EarthGuardians/UI/Home/HomeScreen.swift
- * @notes MARK: Ready content [near: @ViewBuilder]
- * @notes ── Upcoming events carousel ──────────────────────────── [near: SectionTitle("Upcoming", action: "See all") { na]
- * @notes ── Stories ───────────────────────────────────────────── [near: if !feed.posts.isEmpty {]
- * @notes ── Impact stats (2×2 bento) ──────────────────────────── [near: SectionTitle("The receipts")]
- * @notes ── Make it happen ────────────────────────────────────── [near: SectionTitle("Make it happen")]
- * @notes ── Footer ────────────────────────────────────────────── [near: VStack(spacing: 4) {]
- * @notes The fill image must not size the layout: its ideal width is wider than the screen and used to stretch the whole Home column. [near: Color.clear]
- */
 import SwiftUI
 import EGCore
 
@@ -75,6 +65,8 @@ struct HomeScreen: View {
         .background(EGPatternBackground(.topo))
     }
 
+    // MARK: Ready content
+
     @ViewBuilder
     private func readyList(_ feed: EgFeed, stale: Bool) -> some View {
         ScrollView {
@@ -88,6 +80,7 @@ struct HomeScreen: View {
                     }
                 }
 
+                // ── Upcoming events carousel ────────────────────────────
                 SectionTitle("Upcoming", action: "See all") { navigateToTab(.events) }
                 if feed.events.isEmpty {
                     Text("No events on the calendar right now — the full archive lives under Events.")
@@ -107,6 +100,7 @@ struct HomeScreen: View {
                     .egAlignedCarousel()
                 }
 
+                // ── Stories ─────────────────────────────────────────────
                 if !feed.posts.isEmpty {
                     SectionTitle("Stories", action: "See all") { navigateToTab(.stories) }
                     VStack(spacing: 8) {
@@ -116,6 +110,7 @@ struct HomeScreen: View {
                     }
                 }
 
+                // ── Impact stats (2×2 bento) ────────────────────────────
                 SectionTitle("The receipts")
                 VStack(spacing: 10) {
                     HStack(spacing: 10) {
@@ -129,6 +124,7 @@ struct HomeScreen: View {
                 }
                 .padding(.horizontal, 20)
 
+                // ── Make it happen ──────────────────────────────────────
                 SectionTitle("Make it happen")
                 VStack(spacing: 10) {
                     HStack(spacing: 10) {
@@ -166,6 +162,7 @@ struct HomeScreen: View {
                 }
                 .padding(.horizontal, 20)
 
+                // ── Footer ──────────────────────────────────────────────
                 VStack(spacing: 4) {
                     Text("Earth Guardians · reachout@earthguardians.org")
                     Text("PO Box 1561 Laurel, MD 20725 · EIN 84-1397083")
@@ -182,6 +179,8 @@ struct HomeScreen: View {
 
     private var homeHero: some View {
         ZStack(alignment: .bottomLeading) {
+            // The fill image must not size the layout: its ideal width is wider
+            // than the screen and used to stretch the whole Home column.
             Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: 300)

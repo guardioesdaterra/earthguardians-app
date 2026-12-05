@@ -1,10 +1,3 @@
-/**
- * ios/Packages/EGCore/Sources/EGCore/ResourceLibrary.swift
- * @notes / Expiry of a specific opportunity mentioned by the source, not of the page itself. [near: public let opportunityEndsAtEpochMillis: Int64?]
- * @notes / Search labels only; not summaries or copied source text. [near: public let searchTerms: [String]]
- * @notes / Date the supplied official-site research was reviewed: 2026-10-29 UTC. [near: public static let reviewedAtEpochMillis: Int64 =]
- * @notes / Search by title, stable ID or short labels, with optional category/difficulty filters. [near: public static func search(]
- */
 import Foundation
 
 public enum ResourceCategory: String, Codable, CaseIterable, Hashable {
@@ -44,6 +37,7 @@ public struct ResourceSourceMetadata: Codable, Hashable {
     public let reviewedAtEpochMillis: Int64
     public let reviewIntervalDays: Int
     public let freshnessHint: ResourceFreshnessHint
+    /// Expiry of a specific opportunity mentioned by the source, not of the page itself.
     public let opportunityEndsAtEpochMillis: Int64?
 
     public init(
@@ -101,6 +95,7 @@ public struct LibraryResource: Codable, Hashable, Identifiable {
     public let category: ResourceCategory
     public let source: ResourceSourceMetadata
     public let linkScope: ResourceLinkScope
+    /// Search labels only; not summaries or copied source text.
     public let searchTerms: [String]
     public let guideMetadata: ResourceGuideMetadata?
 
@@ -127,6 +122,7 @@ public struct LibraryResource: Codable, Hashable, Identifiable {
 
 /// Pure, testable index and query helpers for native clients; UI and route handling remain elsewhere.
 public enum ResourceLibrary {
+    /// Date the supplied official-site research was reviewed: 2026-10-29 UTC.
     public static let reviewedAtEpochMillis: Int64 = 1_793_232_000_000
     private static let reviewIntervalDays = 180
 
@@ -240,6 +236,7 @@ public enum ResourceLibrary {
         resources.first { $0.id == id }
     }
 
+    /// Search by title, stable ID or short labels, with optional category/difficulty filters.
     public static func search(
         query: String = "",
         category: ResourceCategory? = nil,
