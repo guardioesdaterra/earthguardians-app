@@ -39,7 +39,17 @@ function downloadIcs(e: any) {
 
 <template>
   <div class="page-stack oi-x">
-    <div class="page-heading"><div><span class="eyebrow">Open Impact</span><h1>Earth Guardians, on the map</h1></div></div>
+    <section v-if="group" class="iyi" aria-labelledby="iyi-title" data-oi="group">
+      <img class="iyi-photo" :src="`${base}official-home/eg_home_youth_gathering.jpg`" alt="Young Indigenous leaders at an Earth Guardians gathering" fetchpriority="high">
+      <div class="iyi-shade" />
+      <div class="iyi-body">
+        <span class="iyi-badge">Open Impact · {{ group.isPublic ? 'Public group' : 'Group' }}</span>
+        <h1 id="iyi-title" class="iyi-title">{{ group.name }}</h1>
+        <p class="iyi-tag">{{ group.tagline }}</p>
+        <a class="iyi-cta" :href="oiJoinUrl(group.id)" target="_blank" rel="noopener noreferrer" data-oi="iyi-join">Join the group on Open Impact ↗</a>
+      </div>
+    </section>
+    <div class="page-heading"><div><span class="eyebrow">Open Impact</span><component :is="group ? 'h2' : 'h1'">Earth Guardians, on the map</component></div></div>
     <p class="notice">
       Our crews around the world and our projects on Open Impact. This is a saved copy of public pages, not live.
       To join or create anything, go to Open Impact.
@@ -77,14 +87,11 @@ function downloadIcs(e: any) {
       </section>
 
       <section class="settings-card oi-card" aria-labelledby="oi-eg">
-        <h2 id="oi-eg" class="oi-h">Earth Guardians on Open Impact</h2>
-        <a v-if="group" class="oi-row" :href="oiJoinUrl(group.id)" target="_blank" rel="noopener noreferrer" data-oi="group">
-          <span><strong>{{ group.name }}</strong><small>Group · {{ group.isPublic ? 'public' : 'private' }}</small></span><span class="oi-go">Join ↗</span>
-        </a>
+        <h2 id="oi-eg" class="oi-h">Our projects on Open Impact</h2>
         <a v-for="p in egProjects" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="project">
           <span><strong>{{ p.title }}</strong><small>{{ placeOf(p) }}<template v-if="p.start"> · from {{ p.start.slice(0, 4) }}</template></small></span><span class="oi-go">Open ↗</span>
         </a>
-        <p v-if="!group && !egProjects.length" class="oi-empty">No saved Earth Guardians entries.</p>
+        <p v-if="!egProjects.length" class="oi-empty">No saved Earth Guardians entries.</p>
       </section>
 
       <section class="settings-card oi-card oi-opt" aria-labelledby="oi-more">
@@ -109,6 +116,15 @@ function downloadIcs(e: any) {
 </template>
 
 <style scoped>
+.iyi { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; min-height: 380px; display: flex; align-items: flex-end; background: var(--surface-2); }
+.iyi-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 70% 30%; }
+.iyi-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.92) 100%); }
+.iyi-body { padding: 24px 22px 22px; color: #fff; max-width: 760px; }
+.iyi-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--green); color: #000; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.iyi-title { margin: 12px 0 8px; font-size: clamp(28px, 6vw, 44px); line-height: 1.05; color: #fff; }
+.iyi-tag { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.9); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.iyi-cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--green); color: #000; font-weight: 700; text-decoration: none; }
+@media (min-width: 720px) { .iyi { min-height: 460px; } .iyi-body { padding: 36px; } .iyi-tag { font-size: 16px; -webkit-line-clamp: 5; } }
 .oi-card { padding: 4px 0; }
 .oi-h { margin: 0; padding: 14px 18px 6px; font-size: 15px; }
 .oi-h small { margin-left: 6px; color: var(--muted); font-weight: 500; }
