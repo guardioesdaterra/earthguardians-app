@@ -74,3 +74,21 @@ export function eventIcs(e) {
     `UID:oi-event-${e.id}@earthguardians`, `DTSTAMP:${ics(start)}`, `DTSTART:${ics(start)}`, `DTEND:${ics(start + 3600000)}`,
     `SUMMARY:${esc(e.title)}`, `URL:${OI_ORIGIN}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
 }
+
+/** Equirectangular position on the cropped world outline (viewBox 1000 wide, lat0 at the top). Null without coordinates. */
+export function mapXY(lat, lon, lat0 = 84, width = 1000) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
+  const k = width / 360
+  return { x: Math.round((lon + 180) * k * 10) / 10, y: Math.round((lat0 - lat) * k * 10) / 10 }
+}
+
+export function normalizeCrews(raw) {
+  const list = raw && typeof raw === 'object' && Array.isArray(raw.crews) ? raw.crews : []
+  return list.flatMap((c, i) => c && Number.isFinite(c.lat) && Number.isFinite(c.lon) && typeof c.n === 'string' && c.n
+    ? [{ id: i, name: c.n, country: typeof c.c === 'string' ? c.c : '', lat: c.lat, lon: c.lon, active: c.s !== 'inactive' }] : [])
+}
+export function crewCountries(crews) {
+  const m = new Map()
+  for (const c of crews) if (c.country) m.set(c.country, (m.get(c.country) || 0) + 1)
+  return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+}
