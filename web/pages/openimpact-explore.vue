@@ -11,8 +11,11 @@ onMounted(async () => {
   } catch { error.value = true } finally { pending.value = false }
 })
 const eco = computed(() => normalizeEco(data.value))
+const showJunk = ref(false)
+const hiddenCount = computed(() => eco.value.projects.filter(isJunkProject).length)
+const shown = computed(() => (showJunk.value ? eco.value.projects : eco.value.projects.filter(p => !isJunkProject(p))))
 const q = ref(''); const country = ref(''); const theme = ref(''); const egOnly = ref(false)
-const list = computed(() => filterProjects(eco.value.projects, { q: q.value, country: country.value, theme: theme.value, egOnly: egOnly.value }))
+const list = computed(() => filterProjects(shown.value, { q: q.value, country: country.value, theme: theme.value, egOnly: egOnly.value }))
 const dots = computed(() => mapDots(list.value))
 const nextEvents = computed(() => upcoming(eco.value.events).slice(0, 6))
 const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -43,9 +46,10 @@ function downloadIcs(e: any) {
 
       <div class="oi-filters">
         <input v-model="q" class="search-field" type="search" placeholder="Search projects, themes, countries…" aria-label="Search">
-        <select v-model="country" aria-label="Country"><option value="">All countries</option><option v-for="[c, n] in countries(eco.projects)" :key="c" :value="c">{{ c }} ({{ n }})</option></select>
-        <select v-model="theme" aria-label="Theme"><option value="">All themes</option><option v-for="[t, n] in themes(eco.projects).slice(0, 25)" :key="t" :value="t">{{ t }} ({{ n }})</option></select>
+        <select v-model="country" aria-label="Country"><option value="">All countries</option><option v-for="[c, n] in countries(shown)" :key="c" :value="c">{{ c }} ({{ n }})</option></select>
+        <select v-model="theme" aria-label="Theme"><option value="">All themes</option><option v-for="[t, n] in themes(shown).slice(0, 25)" :key="t" :value="t">{{ t }} ({{ n }})</option></select>
         <label class="oi-check"><input v-model="egOnly" type="checkbox"> Earth Guardians only</label>
+        <label v-if="hiddenCount" class="oi-check"><input v-model="showJunk" type="checkbox"> Show test entries ({{ hiddenCount }} hidden)</label>
       </div>
 
       <section class="settings-card oi-card" aria-labelledby="oi-proj">

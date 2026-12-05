@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeEco, filterProjects, countries, dotPosition, mapDots, upcoming, eventIcs, groupUrl } from '../utils/oiexplore.mjs'
+import { isJunkTitle, isJunkProject, normalizeEco, filterProjects, countries, dotPosition, mapDots, upcoming, eventIcs, groupUrl } from '../utils/oiexplore.mjs'
 import { readFileSync } from 'node:fs'
 
 const eco = normalizeEco(JSON.parse(readFileSync(new URL('../public/data/openimpact-ecosystem.json', import.meta.url), 'utf8')))
@@ -31,3 +31,10 @@ test('upcoming sorted + ics', () => {
   assert.match(s, /SUMMARY:A\\, B\\; C/); assert.match(s, /DTSTART:20260612T182048Z/)
 })
 test('urls', () => assert.equal(groupUrl(3033.9), 'https://impact.openfuturecoalition.org/profile/group/3033'))
+
+import { isJunkTitle as _j, isJunkProject as _jp } from '../utils/oiexplore.mjs'
+test('hide-list catches placeholders and keeps real projects', () => {
+  for (const t of ['This is my project', 'public project', 'Cglass_sip20250515_696', 'gift garden 1', 'My gift garden', 'testing project impact 27-aug-62', 'project test 27-aug-2027', 'Adil Gift Garden 5', 'automatic gift garden created-2', 'gift-garden-has-08_sept_2026', 'has project testing', 'Sagheers gift garden', '26_aug_2026 gift garden test', 'auto workflow gift gardne']) assert.equal(_j(t), true, t)
+  for (const t of ['Water Education', 'Soil Sample Study', 'Tree nursery', 'Stream Restoration', 'Kenya Water Hyacinth', '2025 Global Crew Impact']) assert.equal(_j(t), false, t)
+  assert.equal(_jp({ eg: true, title: 'test' }), false)
+})
