@@ -1,6 +1,6 @@
 <script setup lang="ts">
 useHead({ title: 'Open Impact · Earth Guardians' })
-const { snapshot, error, joinUrl, createUrl } = await useOpenImpact()
+const { snapshot, pending, error, joinUrl, createUrl } = useOpenImpact()
 const q = ref('')
 const match = (t: string) => t.toLowerCase().includes(q.value.trim().toLowerCase())
 const groups = computed(() => snapshot.value.groups.filter(g => match(`${g.name} ${g.tagline}`)))
@@ -25,7 +25,8 @@ const empty = computed(() => !snapshot.value.groups.length && !snapshot.value.pr
     <p class="oi-actions">
       <a class="button-secondary oi-btn" :href="createUrl()" target="_blank" rel="noopener noreferrer">Open Open Impact ↗</a>
     </p>
-    <div v-if="empty" class="feed-empty-state" role="status">
+    <p v-if="pending" class="notice" role="status">Loading the saved list…</p>
+    <div v-else-if="empty" class="feed-empty-state" role="status">
       <strong>No saved entries yet</strong><span>The saved copy is empty. Open Open Impact to see groups and projects.</span>
     </div>
     <template v-else>
