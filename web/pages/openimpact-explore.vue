@@ -50,6 +50,14 @@ function downloadIcs(e: any) {
         <div><strong>{{ egProjects.length }}</strong><span>projects on Open Impact</span></div>
       </section>
 
+      <section class="settings-card oi-card" aria-labelledby="oi-eg">
+        <h2 id="oi-eg" class="oi-h">Our projects on Open Impact</h2>
+        <a v-for="p in egProjects" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="project">
+          <span><strong>{{ p.title }}</strong><small>{{ placeOf(p) }}<template v-if="p.start"> · from {{ p.start.slice(0, 4) }}</template></small></span><span class="oi-go">Open ↗</span>
+        </a>
+        <div class="oi-cta-wrap"><a class="oi-more" :href="group ? oiJoinUrl(group.id) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="see-more">See more ↗</a></div>
+        <p v-if="!egProjects.length" class="oi-empty">No saved Earth Guardians entries.</p>
+      </section>
       <section class="settings-card oi-card" aria-labelledby="oi-map">
         <h2 id="oi-map" class="oi-h">Where our crews are <small>{{ crewDots.length }} on the map</small></h2>
         <div class="oi-mapwrap">
@@ -70,13 +78,6 @@ function downloadIcs(e: any) {
         <div class="oi-cta-wrap"><a class="oi-egmaps" :href="EG_MAPS_URL" target="_blank" rel="noopener noreferrer" data-oi="egmaps">EG MAPS</a></div>
       </section>
 
-      <section class="settings-card oi-card" aria-labelledby="oi-eg">
-        <h2 id="oi-eg" class="oi-h">Our projects on Open Impact</h2>
-        <a v-for="p in egProjects" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="project">
-          <span><strong>{{ p.title }}</strong><small>{{ placeOf(p) }}<template v-if="p.start"> · from {{ p.start.slice(0, 4) }}</template></small></span><span class="oi-go">Open ↗</span>
-        </a>
-        <p v-if="!egProjects.length" class="oi-empty">No saved Earth Guardians entries.</p>
-      </section>
 
     </template>
   </div>
@@ -97,6 +98,7 @@ function downloadIcs(e: any) {
 .oi-mapwrap { border-radius: 26px !important; }
 .oi-row { margin: 6px 12px; border: 1px solid var(--line); border-radius: 22px; }
 .oi-cta-wrap { display: flex; justify-content: center; padding: 6px 18px 18px; }
+.oi-more { display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border: 1px solid var(--green); border-radius: 999px; color: var(--green); font-weight: 700; text-decoration: none; }
 .oi-egmaps { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 36px; border-radius: 999px; background: var(--green); color: #000; font-weight: 800; letter-spacing: .08em; text-decoration: none; }
 .oi-h { margin: 0; padding: 14px 18px 6px; font-size: 15px; }
 .oi-h small { margin-left: 6px; color: var(--muted); font-weight: 500; }
