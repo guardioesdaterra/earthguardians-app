@@ -1,5 +1,4 @@
-# EXPERIMENTAL, manual only. Uses a real browser (Playwright) because the API host rejects plain HTTP.
-# Reads only PUBLIC pages (no login, no secrets). May still be challenged by Cloudflare on CI IPs: then it fails loudly and the app keeps its last snapshot.
+# EXPERIMENTAL, manual only. Replaces the v1 file (output path moved to web/public/data).
 name: openimpact-snapshot
 on: workflow_dispatch
 jobs:
@@ -9,7 +8,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm i playwright && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: node scripts/openimpact-snapshot.mjs
       - uses: actions/upload-artifact@v4
-        with: { name: openimpact-snapshot, path: data/openimpact-snapshot.json }
+        if: always()
+        with: { name: openimpact-snapshot, path: web/public/data/openimpact-snapshot.json }
