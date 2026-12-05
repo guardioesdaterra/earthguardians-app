@@ -54,7 +54,7 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       crawlLinks: false,
-      routes: ['/', '/events', '/stories', '/maps', '/more', '/settings', '/notifications', '/donate', '/manifest.webmanifest'],
+      routes: ['/', '/events', '/stories', '/maps', '/more', '/settings', '/notifications', '/donate', '/openimpact', '/manifest.webmanifest'],
       ignore: ['/api'],
     },
   },

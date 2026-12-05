@@ -12,7 +12,7 @@ class OpenImpactRepository(
 ) {
     suspend fun groups(): List<OiGroup> {
         val live = runCatching {
-            bridge?.listPost("/group/listwithfilter", """{"PageNumber":1,"PageSize":50}""")?.let(::parseGroups)
+            bridge?.listPost("/public/group/listwithfilter", """{"ProfileIdsList":[1474],"PageIndex":1,"PageSize":200,"IncludeMasterItems":true,"IncludeAssociations":true,"IncludeAddresses":true,"IncludePublic":true,"ExcludedGroupTypeIdsList":[7,8,11],"MasterItemEntryIdsList":[],"MasterItemFilterOperator":"or"}""")?.let(::parseGroups)
         }.getOrNull()
         if (!live.isNullOrEmpty()) return live
         return loadSnapshot()?.let { runCatching { oiJson.decodeFromString<OiSnapshot>(it).groups }.getOrNull() }.orEmpty()

@@ -14,6 +14,7 @@ test('accepts OI field names and projects', () => {
   assert.equal(s.projects.length, 2)
   assert.equal(s.projects[0].url, 'https://impact.openfuturecoalition.org/p/1')
   assert.equal(s.projects[1].url, '')
+  assert.equal(normalizeSnapshot({ projects: [{ id: 5, title: 'T', groupId: 9 }] }).projects[0].url, 'https://impact.openfuturecoalition.org/profile/group/9')
 })
 test('safeOiUrl only keeps the OI origin', () => {
   assert.equal(safeOiUrl('javascript:alert(1)'), '')

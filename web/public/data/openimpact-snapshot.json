@@ -1,1 +1,32 @@
-{"generatedAt":"","orgMemberId":1474,"groups":[],"projects":[]}
+{
+  "generatedAt": "2026-12-05T22:37:47Z",
+  "orgMemberId": 1474,
+  "groups": [
+    {
+      "id": 3033,
+      "name": "Earth Guardians Indigenous Youth Initiative (IYI)",
+      "tagline": "The Earth Guardians Indigenous Youth Initiative (IYI) Training is twice-annual gathering of emerging Indigenous leaders from across Turtle Island designed to amplify our voices and build our leadership skills. Our training is rooted in the resurgence of traditional Native values and practices as the solution to the climate crisis.",
+      "isPublic": true
+    }
+  ],
+  "projects": [
+    {
+      "id": 3162,
+      "title": "Sustainable Beekeeping for Climate Resilience",
+      "tagline": "",
+      "groupId": 3041
+    },
+    {
+      "id": 3307,
+      "title": "2025 Speakers Bureau Impact",
+      "tagline": "",
+      "groupId": 3204
+    },
+    {
+      "id": 3337,
+      "title": "2025 Global Crew Impact",
+      "tagline": "",
+      "groupId": 3256
+    }
+  ]
+}

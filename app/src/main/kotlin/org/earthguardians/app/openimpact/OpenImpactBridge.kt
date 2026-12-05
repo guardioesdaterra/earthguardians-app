@@ -78,6 +78,6 @@ class OpenImpactBridge(context: Context) {
         const val ORIGIN = "https://impact.openfuturecoalition.org"
         const val API = "https://ofc.currentcos.com/api.svc"
         /** Read-only list endpoints seen in real traffic. No write paths on purpose. */
-        val READ_ALLOWLIST = setOf("/group/listwithfilter", "/projecti/user/listwithfilter")
+        val READ_ALLOWLIST = setOf("/group/listwithfilter", "/projecti/user/listwithfilter", "/public/group/listwithfilter", "/public/projecti/listwithfilter")
     }
 }

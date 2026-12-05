@@ -56,7 +56,7 @@ final class OpenImpactBridge: NSObject, WKNavigationDelegate {
     }
 
     func groups() async -> [OiGroup] {
-        guard let d = try? await listPost(path: "/group/listwithfilter", bodyJson: #"{"PageNumber":1,"PageSize":50}"#) else { return [] }
+        guard let d = try? await listPost(path: "/public/group/listwithfilter", bodyJson: #"{"ProfileIdsList":[1474],"PageIndex":1,"PageSize":200,"IncludeMasterItems":true,"IncludeAssociations":true,"IncludeAddresses":true,"IncludePublic":true,"ExcludedGroupTypeIdsList":[7,8,11],"MasterItemEntryIdsList":[],"MasterItemFilterOperator":"or"}"#) else { return [] }
         return OpenImpact.parseGroups(d)
     }
 }

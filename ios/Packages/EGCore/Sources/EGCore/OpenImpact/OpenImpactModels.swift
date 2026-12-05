@@ -21,7 +21,7 @@ public enum OpenImpact {
     public static let origin = "https://impact.openfuturecoalition.org"
     public static let api = "https://ofc.currentcos.com/api.svc"
     /// Read-only list endpoints seen in real traffic. No write paths on purpose.
-    public static let readAllowlist: Set<String> = ["/group/listwithfilter", "/projecti/user/listwithfilter"]
+    public static let readAllowlist: Set<String> = ["/group/listwithfilter", "/projecti/user/listwithfilter", "/public/group/listwithfilter", "/public/projecti/listwithfilter"]
 
     public static func joinURL(groupId: Int64) -> URL? { URL(string: "\(origin)/profile/group/\(groupId)") }
 
