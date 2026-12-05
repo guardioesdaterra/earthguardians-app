@@ -24,6 +24,7 @@ const empty = computed(() => !snapshot.value.groups.length && !snapshot.value.pr
     <p v-if="error" class="notice" role="alert">The saved list could not be loaded. You can still open Open Impact below.</p>
     <p class="oi-actions">
       <a class="button-secondary oi-btn" :href="createUrl()" target="_blank" rel="noopener noreferrer">Open Open Impact ↗</a>
+      <NuxtLink class="button-secondary oi-btn" to="/openimpact-explore">Explore the coalition →</NuxtLink>
     </p>
     <p v-if="pending" class="notice" role="status">Loading the saved list…</p>
     <div v-else-if="empty" class="feed-empty-state" role="status">
@@ -51,7 +52,7 @@ const empty = computed(() => !snapshot.value.groups.length && !snapshot.value.pr
 </template>
 
 <style scoped>
-.oi-actions { margin: 0; }
+.oi-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 .oi-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 13px; text-decoration: none; }
 .oi-card { padding: 4px 0; }
 .oi-h { margin: 0; padding: 14px 18px 6px; font-size: 15px; }

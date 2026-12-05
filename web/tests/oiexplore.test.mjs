@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { normalizeEco, filterProjects, countries, dotPosition, mapDots, upcoming, eventIcs, groupUrl } from '../utils/oiexplore.mjs'
+import { readFileSync } from 'node:fs'
+
+const eco = normalizeEco(JSON.parse(readFileSync(new URL('../public/data/openimpact-ecosystem.json', import.meta.url), 'utf8')))
+
+test('real data normalizes', () => {
+  assert.ok(eco.projects.length >= 60)
+  assert.equal(eco.projects.filter((p) => p.eg).length, 3)
+  assert.ok(eco.events.length > 0)
+})
+test('bad input never throws', () => {
+  assert.deepEqual(normalizeEco(null).projects, [])
+  assert.deepEqual(normalizeEco({ projects: [{ id: 'x', title: 'a' }], events: [{ id: 1, title: 'e', start: 'nope' }] }).events, [])
+})
+test('filters', () => {
+  assert.equal(filterProjects(eco.projects, { egOnly: true }).length, 3)
+  const c = countries(eco.projects)[0][0]
+  assert.ok(filterProjects(eco.projects, { country: c }).every((p) => p.places.some((a) => a.country === c)))
+})
+test('dot map', () => {
+  assert.deepEqual(dotPosition(0, 0), { x: 50, y: 50 })
+  assert.equal(dotPosition(95, 0), null)
+  assert.ok(mapDots(eco.projects).length > 0)
+})
+test('upcoming sorted + ics', () => {
+  const u = upcoming(eco.events, Date.parse('2026-01-01'))
+  for (let i = 1; i < u.length; i++) assert.ok(Date.parse(u[i - 1].start) <= Date.parse(u[i].start))
+  const s = eventIcs({ id: 1, title: 'A, B; C', start: '2026-06-12T18:20:48Z' })
+  assert.match(s, /SUMMARY:A\\, B\\; C/); assert.match(s, /DTSTART:20260612T182048Z/)
+})
+test('urls', () => assert.equal(groupUrl(3033.9), 'https://impact.openfuturecoalition.org/profile/group/3033'))
