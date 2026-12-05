@@ -38,3 +38,18 @@ test('hide-list catches placeholders and keeps real projects', () => {
   for (const t of ['Water Education', 'Soil Sample Study', 'Tree nursery', 'Stream Restoration', 'Kenya Water Hyacinth', '2025 Global Crew Impact']) assert.equal(_j(t), false, t)
   assert.equal(_jp({ eg: true, title: 'test' }), false)
 })
+
+import { mapXY, normalizeCrews, crewCountries } from '../utils/oiexplore.mjs'
+test('mapXY matches the cropped outline projection', () => {
+  assert.deepEqual(mapXY(84, -180), { x: 0, y: 0 })
+  assert.deepEqual(mapXY(0, 0), { x: 500, y: 233.3 })
+  assert.equal(mapXY(null, 1), null)
+  assert.equal(mapXY(95, 0), null)
+})
+test('crews: bad rows dropped, countries counted', () => {
+  const c = normalizeCrews({ crews: [{ n: 'A', c: 'USA', lon: 1, lat: 2, s: 'active' }, { n: 'B', c: 'USA', lon: 3, lat: 4, s: 'inactive' }, { n: '', lon: 1, lat: 1 }, null, { n: 'C', lon: 'x', lat: 1 }] })
+  assert.equal(c.length, 2)
+  assert.equal(c[1].active, false)
+  assert.deepEqual(crewCountries(c), [['USA', 2]])
+  assert.deepEqual(normalizeCrews(null), [])
+})

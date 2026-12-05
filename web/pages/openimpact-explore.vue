@@ -1,25 +1,36 @@
 <script setup lang="ts">
-useHead({ title: 'Impact explorer · Earth Guardians' })
+useHead({ title: 'Earth Guardians on Open Impact' })
 const base = useRuntimeConfig().app.baseURL
-// Fetched in the browser: a build-time fetch of a static file baked an empty payload on Pages.
-const data = ref<unknown>(null); const pending = ref(true); const error = ref(false)
+// Everything is fetched in the browser (a build-time fetch of a static file baked an empty payload on Pages).
+const eco = ref<any>(normalizeEco(null)); const crews = ref<any[]>([]); const group = ref<any>(null)
+const outline = ref<{ w: number, h: number, d: string } | null>(null)
+const pending = ref(true); const error = ref(false)
+async function load(name: string) { const r = await fetch(`${base}data/${name}`, { cache: 'no-cache' }); if (!r.ok) throw new Error(name); return r.json() }
 onMounted(async () => {
   try {
-    const r = await fetch(`${base}data/openimpact-ecosystem.json`, { cache: 'no-cache' })
-    if (!r.ok) throw new Error(String(r.status))
-    data.value = await r.json()
+    const [o, e, c, s] = await Promise.all([load('world-outline.json'), load('openimpact-ecosystem.json'), load('eg-crews.json'), load('openimpact-snapshot.json')])
+    outline.value = o; eco.value = normalizeEco(e); crews.value = normalizeCrews(c); group.value = normalizeSnapshot(s).groups[0] || null
   } catch { error.value = true } finally { pending.value = false }
 })
-const eco = computed(() => normalizeEco(data.value))
+const egProjects = computed(() => eco.value.projects.filter((p: any) => p.eg))
+const coalition = computed(() => eco.value.projects.filter((p: any) => !p.eg))
+const activeCrews = computed(() => crews.value.filter(c => c.active))
+const crewCountryList = computed(() => crewCountries(crews.value))
+
+const showCoalition = ref(false)
 const showJunk = ref(false)
-const hiddenCount = computed(() => eco.value.projects.filter(isJunkProject).length)
-const shown = computed(() => (showJunk.value ? eco.value.projects : eco.value.projects.filter(p => !isJunkProject(p))))
-const q = ref(''); const country = ref(''); const theme = ref(''); const egOnly = ref(false)
-const list = computed(() => filterProjects(shown.value, { q: q.value, country: country.value, theme: theme.value, egOnly: egOnly.value }))
-const dots = computed(() => mapDots(list.value))
+const q = ref(''); const country = ref('')
+const hiddenCount = computed(() => coalition.value.filter(isJunkProject).length)
+const coalitionShown = computed(() => filterProjects(showJunk.value ? coalition.value : coalition.value.filter((p: any) => !isJunkProject(p)), { q: q.value }))
 const nextEvents = computed(() => upcoming(eco.value.events).slice(0, 6))
+
+const selected = ref<any>(null)
+const crewsShown = computed(() => (country.value ? crews.value.filter(c => c.country === country.value) : crews.value))
+const crewDots = computed(() => crewsShown.value.flatMap(c => { const p = mapXY(c.lat, c.lon); return p ? [{ ...c, ...p }] : [] }))
+const egDots = computed(() => egProjects.value.flatMap((p: any) => p.places.flatMap((a: any) => { const m = mapXY(a.lat, a.lon); return m ? [{ title: p.title, groupId: p.groupId, ...m }] : [] })))
+const coalDots = computed(() => (showCoalition.value ? coalitionShown.value.flatMap((p: any) => p.places.flatMap((a: any) => { const m = mapXY(a.lat, a.lon); return m ? [{ title: p.title, ...m }] : [] })) : []))
+const placeOf = (p: any) => [...new Set(p.places.map((a: any) => a.country).filter(Boolean))].join(', ') || 'Place not listed'
 const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-const placeOf = (p: any) => [...new Set(p.places.map((a: any) => a.country).filter(Boolean))].join(', ')
 function downloadIcs(e: any) {
   const url = URL.createObjectURL(new Blob([eventIcs(e)], { type: 'text/calendar' }))
   const a = document.createElement('a'); a.href = url; a.download = `event-${e.id}.ics`; a.click(); URL.revokeObjectURL(url)
@@ -28,46 +39,70 @@ function downloadIcs(e: any) {
 
 <template>
   <div class="page-stack oi-x">
-    <div class="page-heading"><div><span class="eyebrow">Open Impact × Earth Guardians</span><h1>Impact explorer</h1></div></div>
+    <div class="page-heading"><div><span class="eyebrow">Open Impact</span><h1>Earth Guardians, on the map</h1></div></div>
     <p class="notice">
-      From a crew in a city to a project on the ground: Earth Guardians work sits inside a wider coalition on Open Impact.
-      This is a saved copy of its public pages, not live. To join or create, go to Open Impact.
+      Our crews around the world and our projects on Open Impact. This is a saved copy of public pages, not live.
+      To join or create anything, go to Open Impact.
     </p>
-    <p v-if="error" class="notice" role="alert">The saved data could not be loaded.</p>
+    <p v-if="error" class="notice" role="alert">The saved data could not be loaded. You can still open Open Impact.</p>
     <p v-else-if="pending" class="notice" role="status">Loading…</p>
     <template v-else>
+      <section class="oi-stats" aria-label="Earth Guardians in numbers">
+        <div><strong data-oi="stat-crews">{{ activeCrews.length }}</strong><span>active crews</span></div>
+        <div><strong>{{ crewCountryList.length }}</strong><span>countries</span></div>
+        <div><strong>{{ egProjects.length }}</strong><span>projects on Open Impact</span></div>
+      </section>
+
       <section class="settings-card oi-card" aria-labelledby="oi-map">
-        <h2 id="oi-map" class="oi-h">Where projects are <small>{{ dots.length }} with a map point of {{ list.length }}</small></h2>
-        <div class="oi-map" role="img" :aria-label="`Map with ${dots.length} project points`">
-          <span v-for="(d, i) in dots" :key="i" class="oi-dot" :class="{ eg: d.eg }" :style="{ left: d.x + '%', top: d.y + '%' }" :title="d.title" />
+        <h2 id="oi-map" class="oi-h">Where our crews are <small>{{ crewDots.length }} on the map</small></h2>
+        <div class="oi-mapwrap">
+          <svg v-if="outline" class="oi-svg" :viewBox="`0 0 ${outline.w} ${outline.h}`" role="group" aria-label="World map of Earth Guardians crews and projects" data-oi="map">
+            <path class="oi-land" :d="outline.d" />
+            <circle v-for="d in coalDots" :key="'k' + d.x + d.y + d.title" class="oi-pt oi-pt--coal" :cx="d.x" :cy="d.y" r="2.4" />
+            <circle v-for="d in crewDots" :key="'c' + d.id" class="oi-pt" :class="d.active ? 'oi-pt--crew' : 'oi-pt--off'" :cx="d.x" :cy="d.y" r="3.4"
+              tabindex="0" role="button" :aria-label="`${d.name}, ${d.country}`" @click="selected = { title: d.name, sub: d.country + (d.active ? '' : ' (inactive)') }" @keydown.enter="selected = { title: d.name, sub: d.country }" />
+            <g v-for="d in egDots" :key="'p' + d.title" tabindex="0" role="button" :aria-label="d.title" @click="selected = { title: d.title, sub: 'Open Impact project', href: groupUrl(d.groupId) }">
+              <circle class="oi-pt oi-pt--proj-ring" :cx="d.x" :cy="d.y" r="8" /><circle class="oi-pt oi-pt--proj" :cx="d.x" :cy="d.y" r="4.2" />
+            </g>
+          </svg>
+          <div v-else class="oi-empty">Map outline not available.</div>
         </div>
-        <p class="oi-legend"><i class="oi-dot eg" /> Earth Guardians project · <i class="oi-dot" /> coalition project · <a :href="EG_MAPS_URL" target="_blank" rel="noopener noreferrer">Open EG-Maps ↗</a></p>
+        <p class="oi-pick" role="status">
+          <template v-if="selected"><strong>{{ selected.title }}</strong> · {{ selected.sub }}<a v-if="selected.href" :href="selected.href" target="_blank" rel="noopener noreferrer"> Open ↗</a></template>
+          <template v-else>Tap a dot to see the crew.</template>
+        </p>
+        <p class="oi-legend"><i class="oi-key oi-key--crew" /> active crew · <i class="oi-key oi-key--off" /> inactive · <i class="oi-key oi-key--proj" /> Open Impact project<template v-if="showCoalition"> · <i class="oi-key oi-key--coal" /> other organisations</template> · <a :href="EG_MAPS_URL" target="_blank" rel="noopener noreferrer">Open EG-Maps ↗</a></p>
+        <div class="oi-filters"><select v-model="country" aria-label="Country"><option value="">All countries</option><option v-for="[c, n] in crewCountryList" :key="c" :value="c">{{ c }} ({{ n }})</option></select></div>
+        <div v-if="country" class="oi-crewlist"><span v-for="c in crewsShown" :key="c.id" class="oi-chip">{{ c.name }}</span></div>
       </section>
 
-      <div class="oi-filters">
-        <input v-model="q" class="search-field" type="search" placeholder="Search projects, themes, countries…" aria-label="Search">
-        <select v-model="country" aria-label="Country"><option value="">All countries</option><option v-for="[c, n] in countries(shown)" :key="c" :value="c">{{ c }} ({{ n }})</option></select>
-        <select v-model="theme" aria-label="Theme"><option value="">All themes</option><option v-for="[t, n] in themes(shown).slice(0, 25)" :key="t" :value="t">{{ t }} ({{ n }})</option></select>
-        <label class="oi-check"><input v-model="egOnly" type="checkbox"> Earth Guardians only</label>
-        <label v-if="hiddenCount" class="oi-check"><input v-model="showJunk" type="checkbox"> Show test entries ({{ hiddenCount }} hidden)</label>
-      </div>
-
-      <section class="settings-card oi-card" aria-labelledby="oi-proj">
-        <h2 id="oi-proj" class="oi-h">Projects <small>{{ list.length }}</small></h2>
-        <a v-for="p in list.slice(0, 60)" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer">
-          <span><strong>{{ p.title }}<em v-if="p.eg" class="oi-tag">EG</em></strong>
-            <small>{{ placeOf(p) || 'Place not listed' }}<template v-if="p.themes.length"> · {{ p.themes.slice(0, 3).join(', ') }}</template></small></span>
-          <span class="oi-go">Open ↗</span>
+      <section class="settings-card oi-card" aria-labelledby="oi-eg">
+        <h2 id="oi-eg" class="oi-h">Earth Guardians on Open Impact</h2>
+        <a v-if="group" class="oi-row" :href="oiJoinUrl(group.id)" target="_blank" rel="noopener noreferrer" data-oi="group">
+          <span><strong>{{ group.name }}</strong><small>Group · {{ group.isPublic ? 'public' : 'private' }}</small></span><span class="oi-go">Join ↗</span>
         </a>
-        <p v-if="!list.length" class="oi-empty">No match. Try fewer filters.</p>
+        <a v-for="p in egProjects" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="project">
+          <span><strong>{{ p.title }}</strong><small>{{ placeOf(p) }}<template v-if="p.start"> · from {{ p.start.slice(0, 4) }}</template></small></span><span class="oi-go">Open ↗</span>
+        </a>
+        <p v-if="!group && !egProjects.length" class="oi-empty">No saved Earth Guardians entries.</p>
       </section>
 
-      <section v-if="nextEvents.length" class="settings-card oi-card" aria-labelledby="oi-ev">
-        <h2 id="oi-ev" class="oi-h">Coalition events coming up</h2>
-        <div v-for="e in nextEvents" :key="e.id" class="oi-row">
-          <span><strong>{{ e.title }}</strong><small>{{ fmt(e.start) }}</small></span>
-          <button class="oi-go oi-btn" type="button" @click="downloadIcs(e)">Add to calendar</button>
-        </div>
+      <section class="settings-card oi-card oi-opt" aria-labelledby="oi-more">
+        <h2 id="oi-more" class="oi-h">Wider coalition</h2>
+        <label class="oi-check"><input v-model="showCoalition" type="checkbox" data-oi="coalition-toggle"> Also show projects by other organisations on Open Impact ({{ coalition.length - hiddenCount }})</label>
+        <template v-if="showCoalition">
+          <p class="oi-empty">These are not Earth Guardians projects. They belong to other organisations in the same coalition.</p>
+          <div class="oi-filters"><input v-model="q" class="search-field" type="search" placeholder="Search coalition projects…" aria-label="Search coalition projects">
+            <label v-if="hiddenCount" class="oi-check"><input v-model="showJunk" type="checkbox"> Show test entries ({{ hiddenCount }} hidden)</label></div>
+          <a v-for="p in coalitionShown.slice(0, 40)" :key="p.id" class="oi-row" :href="p.groupId ? groupUrl(p.groupId) : OI_ORIGIN" target="_blank" rel="noopener noreferrer" data-oi="coalition">
+            <span><strong>{{ p.title }}</strong><small>{{ placeOf(p) }}</small></span><span class="oi-go">Open ↗</span>
+          </a>
+          <h3 v-if="nextEvents.length" class="oi-h3">Coalition events coming up</h3>
+          <div v-for="e in nextEvents" :key="e.id" class="oi-row">
+            <span><strong>{{ e.title }}</strong><small>{{ fmt(e.start) }}</small></span>
+            <button class="oi-go oi-btn" type="button" @click="downloadIcs(e)">Add to calendar</button>
+          </div>
+        </template>
       </section>
     </template>
   </div>
@@ -77,21 +112,35 @@ function downloadIcs(e: any) {
 .oi-card { padding: 4px 0; }
 .oi-h { margin: 0; padding: 14px 18px 6px; font-size: 15px; }
 .oi-h small { margin-left: 6px; color: var(--muted); font-weight: 500; }
-.oi-map { position: relative; margin: 8px 18px; aspect-ratio: 2 / 1; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
-  background: repeating-linear-gradient(0deg, transparent 0 24px, var(--line) 24px 25px), repeating-linear-gradient(90deg, transparent 0 24px, var(--line) 24px 25px); }
-.oi-dot { position: absolute; width: 9px; height: 9px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--muted); opacity: .85; }
-.oi-dot.eg { background: var(--green); width: 12px; height: 12px; margin: -6px 0 0 -6px; z-index: 1; }
+.oi-h3 { margin: 0; padding: 14px 18px 6px; font-size: 14px; border-top: 1px solid var(--line); }
+.oi-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.oi-stats div { padding: 14px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); text-align: center; }
+.oi-stats strong { display: block; font-size: 28px; line-height: 1.1; color: var(--green); }
+.oi-stats span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.oi-mapwrap { margin: 8px 14px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-2); }
+.oi-svg { display: block; width: 100%; height: auto; }
+.oi-land { fill: color-mix(in srgb, var(--muted) 28%, transparent); stroke: var(--line); stroke-width: .6; }
+.oi-pt { cursor: pointer; outline: none; }
+.oi-pt--crew { fill: var(--green); stroke: var(--surface); stroke-width: 1; }
+.oi-pt--off { fill: none; stroke: var(--green); stroke-width: 1.2; opacity: .7; }
+.oi-pt--coal { fill: var(--muted); opacity: .7; cursor: default; }
+.oi-pt--proj { fill: #ff9f0a; stroke: var(--surface); stroke-width: 1.2; }
+.oi-pt--proj-ring { fill: none; stroke: #ff9f0a; stroke-width: 1.4; opacity: .6; }
+.oi-pt:focus-visible { stroke: var(--ink); stroke-width: 2; }
+.oi-pick { margin: 0; padding: 8px 18px 0; min-height: 28px; font-size: 14px; }
 .oi-legend { margin: 0; padding: 4px 18px 12px; font-size: 13px; color: var(--muted); }
-.oi-legend .oi-dot { position: static; display: inline-block; margin: 0 4px 0 0; vertical-align: middle; }
-.oi-filters { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.oi-key { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 0; border-radius: 50%; vertical-align: middle; }
+.oi-key--crew { background: var(--green); } .oi-key--off { border: 1.5px solid var(--green); } .oi-key--proj { background: #ff9f0a; } .oi-key--coal { background: var(--muted); }
+.oi-filters { display: grid; gap: 8px; grid-template-columns: 1fr; padding: 0 18px 10px; }
 .oi-filters select { min-height: 44px; border-radius: 13px; border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 0 12px; }
-.oi-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.oi-crewlist { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 14px; }
+.oi-chip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.oi-check { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; font-size: 14px; }
+.oi-filters .oi-check { padding: 0; }
 .oi-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .oi-row strong { display: block; font-size: 15px; }
 .oi-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.4; }
-.oi-tag { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--green); color: #000; font-size: 11px; font-style: normal; }
 .oi-go { flex: none; color: var(--green); font-size: 13px; font-weight: 600; }
 .oi-btn { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 13px; background: transparent; cursor: pointer; }
-.oi-empty { padding: 12px 18px; color: var(--muted); }
-@media (min-width: 720px) { .oi-filters { grid-template-columns: 2fr 1fr 1fr auto; } }
+.oi-empty { padding: 8px 18px; color: var(--muted); font-size: 13px; }
 </style>
