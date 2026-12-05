@@ -18,6 +18,18 @@ export function normalizeEco(raw) {
   return { generatedAt: typeof o.generatedAt === 'string' ? o.generatedAt : '', projects, events }
 }
 
+/** Curated hide-list: placeholder and test titles from the coalition data. Earth Guardians projects are never hidden. */
+const JUNK = [
+  /^this is my project$/i, /^public project$/i, /^has project/i, /^project test/i,
+  /\btest(ing)?\b/i, /gift[\s-]*gard/i, /^cglass_/i, /^[a-z]+_[a-z0-9_]*\d{3,}$/i,
+  /\bauto(matic|\s+workflow)\b/i, /^adils?\b/i, /^sagheers?\b/i,
+]
+export function isJunkTitle(title) {
+  const t = String(title || '').trim()
+  return !t || JUNK.some((re) => re.test(t))
+}
+export const isJunkProject = (p) => !p.eg && isJunkTitle(p.title)
+
 export const groupUrl = (id) => `${OI_ORIGIN}/profile/group/${Math.trunc(Number(id))}`
 
 export function countries(projects) {
