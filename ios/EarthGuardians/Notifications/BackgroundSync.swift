@@ -1,3 +1,8 @@
+/**
+ * ios/EarthGuardians/Notifications/BackgroundSync.swift
+ * @notes / Must be called before the app finishes launching (register handler). [near: public static func register(graph: AppGraph) {]
+ * @notes / (Re)schedules the next refresh ~6h from now, on any network. [near: public static func scheduleNextRefresh() {]
+ */
 import Foundation
 import BackgroundTasks
 import EGCore
@@ -12,7 +17,6 @@ public enum BackgroundSync {
 
     public static let taskIdentifier = "org.earthguardians.app.sync"
 
-    /// Must be called before the app finishes launching (register handler).
     public static func register(graph: AppGraph) {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: taskIdentifier, using: nil) { task in
             guard let task = task as? BGAppRefreshTask else { return }
@@ -25,7 +29,6 @@ public enum BackgroundSync {
         }
     }
 
-    /// (Re)schedules the next refresh ~6h from now, on any network.
     public static func scheduleNextRefresh() {
         let request = BGAppRefreshTaskRequest(identifier: taskIdentifier)
         request.earliestBeginDate = Date(timeIntervalSinceNow: 6 * 3600)

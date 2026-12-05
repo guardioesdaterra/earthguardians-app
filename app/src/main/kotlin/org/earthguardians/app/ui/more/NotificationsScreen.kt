@@ -1,3 +1,7 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/more/NotificationsScreen.kt
+ * @notes iOS behavior: tapping a row opens it and clears its unread dot. [near: if (!record.read) {]
+ */
 package org.earthguardians.app.ui.more
 
 import android.text.format.DateUtils
@@ -165,7 +169,6 @@ internal fun NotificationsScreen(
                         },
                     ) {
                         GlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, onClick = {
-                            // iOS behavior: tapping a row opens it and clears its unread dot.
                             if (!record.read) {
                                 scope.launch {
                                     graph.prefs.saveNotifications(items.map {

@@ -1,3 +1,12 @@
+/**
+ * ios/Widget/EGWidgets.swift
+ * @notes URL is the natural identity — unique per feed item. Computed so the synthesized Codable payload stays exactly (title, url, date). [near: var id: String { url }]
+ * @notes RFC822 pubDate from the Squarespace feed (same shapes as EGCore). [near: let formatter = DateFormatter()]
+ * @notes XCTest-injected env var — a portable replacement for the test detection the snapshots use to elide the network fetch. [near: if context.isPreview || ProcessInfo.processInfo.]
+ * @notes Re-fetch in ~6h (aligned with the app's background sync cadence). [near: completion(Timeline(entries: [entry], policy: .a]
+ * @notes / Next 4 future events, or the most recent ones when the archive is all past. [near: private func upcoming(_ events: [WidgetEvent]) -]
+ * @notes self.init delegation — a bare Color(…) expression is an unused result and leaves self uninitialized. [near: self.init(]
+ */
 import WidgetKit
 import SwiftUI
 import EGCore
@@ -17,8 +26,6 @@ struct EventsEntry: TimelineEntry {
 }
 
 struct WidgetEvent: Identifiable, Codable {
-    // URL is the natural identity — unique per feed item. Computed so the
-    // synthesized Codable payload stays exactly (title, url, date).
     var id: String { url }
     let title: String
     let url: String
@@ -53,7 +60,6 @@ enum WidgetStore {
             return load() // offline → last good snapshot
         }
 
-        // RFC822 pubDate from the Squarespace feed (same shapes as EGCore).
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         for format in ["EEE, dd MMM yyyy HH:mm:ss Z", "dd MMM yyyy HH:mm:ss Z"] {
@@ -83,8 +89,6 @@ struct EventsProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (EventsEntry) -> Void) {
-        // XCTest-injected env var — a portable replacement for the test
-        // detection the snapshots use to elide the network fetch.
         if context.isPreview || ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
             completion(EventsEntry(date: .now, events: [], isPlaceholder: true))
             return
@@ -99,12 +103,10 @@ struct EventsProvider: TimelineProvider {
         Task {
             let events = await WidgetStore.fetch()
             let entry = EventsEntry(date: .now, events: upcoming(events), isPlaceholder: false)
-            // Re-fetch in ~6h (aligned with the app's background sync cadence).
             completion(Timeline(entries: [entry], policy: .after(Date.now.addingTimeInterval(6 * 3600))))
         }
     }
 
-    /// Next 4 future events, or the most recent ones when the archive is all past.
     private func upcoming(_ events: [WidgetEvent]) -> [WidgetEvent] {
         let now = Date.now
         let future = events
@@ -139,8 +141,6 @@ struct EGWidgetBundle: WidgetBundle {
 
 private extension Color {
     init(hex: UInt32) {
-        // self.init delegation — a bare Color(…) expression is an unused
-        // result and leaves self uninitialized.
         self.init(
             red: Double((hex >> 16) & 0xFF) / 255,
             green: Double((hex >> 8) & 0xFF) / 255,

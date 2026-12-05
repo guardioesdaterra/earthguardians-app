@@ -1,3 +1,8 @@
+/**
+ * app/src/test/kotlin/org/earthguardians/app/graph/DeeplinksTest.kt
+ * @notes App shortcuts are built as earthguardians://section?u=<encoded> [near: val encoded = Deeplinks.encode(donateUrl) // htt]
+ * @notes AndroidX Navigation decodes this route query argument once. [near: assertEquals(pageUrl, java.net.URLDecoder.decode]
+ */
 package org.earthguardians.app.graph
 
 import org.junit.Assert.assertEquals
@@ -37,7 +42,6 @@ class DeeplinksTest {
 
     @Test
     fun `pre-encoded shortcut urls are NOT double encoded`() {
-        // App shortcuts are built as earthguardians://section?u=<encoded>
         val encoded = Deeplinks.encode(donateUrl) // https%3A%2F%2Fwww...
         val route = Deeplinks.parseRoute("earthguardians://section?u=$encoded")
         assertEquals("section?u=$encoded", route)
@@ -94,7 +98,6 @@ class DeeplinksTest {
             val expectedRoute = "$marker${Deeplinks.encode(pageUrl)}"
             val rawRoute = Deeplinks.parseRoute("earthguardians://$target?source=share&$key=$pageUrl")
             assertEquals(expectedRoute, rawRoute)
-            // AndroidX Navigation decodes this route query argument once.
             assertEquals(pageUrl, java.net.URLDecoder.decode(rawRoute!!.removePrefix(marker), "UTF-8"))
 
             val encodedRoute = Deeplinks.parseRoute("earthguardians://$target?$key=${Deeplinks.encode(pageUrl)}")

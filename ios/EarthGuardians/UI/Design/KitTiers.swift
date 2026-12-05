@@ -1,3 +1,12 @@
+/**
+ * ios/EarthGuardians/UI/Design/KitTiers.swift
+ * @notes / Floating chrome surface (bottom bar, header pills): native Liquid Glass / on the iOS 26 tier, painted glass + hairline stroke + soft shadow on / the older tiers. [near: @ViewBuilder]
+ * @notes / Small chrome buttons: native glass button style on iOS 26, / press-scale elsewhere. [near: @ViewBuilder]
+ * @notes / Symbol bounce on selection (iOS 17+); no-op below. [near: @ViewBuilder]
+ * @notes / onChange without the deprecated single-parameter closure (iOS 17+). [near: @ViewBuilder]
+ * @notes / View-aligned paging for horizontal carousels (iOS 17+); plain below. [near: @ViewBuilder]
+ * @notes / Marks the layout container for `egAlignedCarousel` (iOS 17+); no-op below. [near: @ViewBuilder]
+ */
 import SwiftUI
 import EGCore
 
@@ -16,9 +25,6 @@ import EGCore
 
 extension View {
 
-    /// Floating chrome surface (bottom bar, header pills): native Liquid Glass
-    /// on the iOS 26 tier, painted glass + hairline stroke + soft shadow on
-    /// the older tiers.
     @ViewBuilder
     func egGlassSurface(cornerRadius: CGFloat, fill: Color, stroke: Color, shadowOpacity: Double) -> some View {
         #if EG_LATEST
@@ -37,8 +43,6 @@ extension View {
         #endif
     }
 
-    /// Small chrome buttons: native glass button style on iOS 26,
-    /// press-scale elsewhere.
     @ViewBuilder
     func egChromeButton() -> some View {
         #if EG_LATEST
@@ -48,7 +52,6 @@ extension View {
         #endif
     }
 
-    /// Symbol bounce on selection (iOS 17+); no-op below.
     @ViewBuilder
     func egSymbolEffect(value: some Equatable) -> some View {
         #if EG_MODERN
@@ -58,7 +61,6 @@ extension View {
         #endif
     }
 
-    /// onChange without the deprecated single-parameter closure (iOS 17+).
     @ViewBuilder
     func egOnChange<V: Equatable>(_ value: V, perform: @escaping () -> Void) -> some View {
         #if EG_MODERN
@@ -68,7 +70,6 @@ extension View {
         #endif
     }
 
-    /// View-aligned paging for horizontal carousels (iOS 17+); plain below.
     @ViewBuilder
     func egAlignedCarousel() -> some View {
         #if EG_MODERN
@@ -78,7 +79,6 @@ extension View {
         #endif
     }
 
-    /// Marks the layout container for `egAlignedCarousel` (iOS 17+); no-op below.
     @ViewBuilder
     func egCarouselLayout() -> some View {
         #if EG_MODERN

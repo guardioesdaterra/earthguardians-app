@@ -1,3 +1,9 @@
+/**
+ * web/nuxt.config.ts
+ * @notes SSG pages become SPA navigations on GH Pages via _payload.json, no router mode needed. [near: pageTransition: { name: 'page', mode: 'out-in' }]
+ * @notes Resolve the theme before first paint (same storage key as useEgTheme). [near: innerHTML:]
+ * @notes All app pages are listed below; crawling query links can treat nested external deep-link URLs as prerender cache keys. [near: crawlLinks: false,]
+ */
 // Earth Guardians web — Nuxt SSG for GitHub Pages.
 // The Maps screen embeds the official EG-Maps app; no map library is bundled.
 const rawBase = process.env.NUXT_APP_BASE_URL || '/'
@@ -9,8 +15,6 @@ export default defineNuxtConfig({
   typescript: { typeCheck: false },
   app: {
     baseURL: BASE,
-    // SSG pages become SPA navigations on GH Pages via _payload.json, no router
-    // mode needed.
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'en' },
@@ -40,7 +44,6 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          // Resolve the theme before first paint (same storage key as useEgTheme).
           innerHTML:
             "try{var m=localStorage.getItem('eg_theme')||'system';var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}",
         },
@@ -50,8 +53,6 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   nitro: {
     prerender: {
-      // All app pages are listed below; crawling query links can treat nested
-      // external deep-link URLs as prerender cache keys.
       crawlLinks: false,
       routes: ['/', '/events', '/stories', '/maps', '/more', '/settings', '/notifications', '/donate', '/manifest.webmanifest'],
       ignore: ['/api'],

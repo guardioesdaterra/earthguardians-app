@@ -1,3 +1,10 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/data/repo/PrefsRepository.kt
+ * @notes ── Onboarding ──────────────────────────────────────────────────── [near: / **]
+ * @notes Blanket fallback: a corrupt/unreadable store must never leave the app on an empty splash screen — fresh state is recoverable. [near: .catch { emit(emptyPreferences()) }]
+ * @notes ── Feed baseline (notification flood guard) ────────────────────── [near: / **]
+ * @notes ── Notification center ─────────────────────────────────────────── [near: val notifications: Flow<List<StoredNotification>]
+ */
 package org.earthguardians.app.data.repo
 
 import android.content.Context
@@ -34,8 +41,6 @@ class PrefsRepository(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
     private val store = context.prefsStore
 
-    // ── Onboarding ────────────────────────────────────────────────────
-
     /**
      * Splash contract: `null` only while DataStore has not yet emitted. Once
      * the key is absent on a fresh install we must show onboarding — mapping
@@ -43,16 +48,12 @@ class PrefsRepository(private val context: Context) {
      * (nothing ever writes `false`).
      */
     val onboarded: Flow<Boolean> = store.data
-        // Blanket fallback: a corrupt/unreadable store must never leave the
-        // app on an empty splash screen — fresh state is recoverable.
         .catch { emit(emptyPreferences()) }
         .map { prefs -> prefs[KEY_ONBOARDED] ?: false }
 
     suspend fun completeOnboarding() {
         store.edit { it[KEY_ONBOARDED] = true }
     }
-
-    // ── Feed baseline (notification flood guard) ──────────────────────
 
     /**
      * URLs of feed items already accounted for by a sync. Without this, the
@@ -78,8 +79,6 @@ class PrefsRepository(private val context: Context) {
                 .joinToString("\n")
         }
     }
-
-    // ── Notification center ───────────────────────────────────────────
 
     val notifications: Flow<List<StoredNotification>> = store.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }

@@ -1,3 +1,8 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/data/repo/ContentRepository.kt
+ * @notes ── OkHttp plumbing ─────────────────────────────────────────────── [near: private fun OkHttpClient.fetchText(url: String):]
+ * @notes ── Mapping RSS → domain ────────────────────────────────────────── [near: private fun RssParser.RssItem.toPost(): EgPost? ]
+ */
 package org.earthguardians.app.data.repo
 
 import android.content.Context
@@ -132,8 +137,6 @@ class ContentRepository(context: Context, private val scope: CoroutineScope) {
         runCatching { file.writeText(json.encodeToString(value)) }
     }
 
-    // ── OkHttp plumbing ───────────────────────────────────────────────
-
     private fun OkHttpClient.fetchText(url: String): String {
         val request = Request.Builder()
             .url(url)
@@ -144,8 +147,6 @@ class ContentRepository(context: Context, private val scope: CoroutineScope) {
             response.body?.charStream()?.use { it.readText() }.orEmpty()
         }
     }
-
-    // ── Mapping RSS → domain ──────────────────────────────────────────
 
     private fun RssParser.RssItem.toPost(): EgPost? {
         val link = link ?: return null

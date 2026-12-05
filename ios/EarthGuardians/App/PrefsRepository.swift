@@ -1,3 +1,8 @@
+/**
+ * ios/EarthGuardians/App/PrefsRepository.swift
+ * @notes MARK: - Notification center history [near: public func saveNotifications(_ list: [StoredNot]
+ * @notes / Functional "mark read" mutation used by NotificationCoordinator — / struct copy semantics without touching the Codable payload shape. [near: public func copy(read: Bool? = nil) -> StoredNot]
+ */
 import Foundation
 import Combine
 import EGCore
@@ -42,8 +47,6 @@ public final class PrefsRepository: ObservableObject {
         self.mode = mode
     }
 
-    // MARK: - Notification center history
-
     public func saveNotifications(_ list: [StoredNotification]) {
         guard let data = try? JSONEncoder().encode(list),
               let json = String(data: data, encoding: .utf8) else { return }
@@ -78,8 +81,6 @@ public struct StoredNotification: Codable, Hashable, Identifiable {
         self.read = read
     }
 
-    /// Functional "mark read" mutation used by NotificationCoordinator —
-    /// struct copy semantics without touching the Codable payload shape.
     public func copy(read: Bool? = nil) -> StoredNotification {
         var copy = self
         if let read { copy.read = read }

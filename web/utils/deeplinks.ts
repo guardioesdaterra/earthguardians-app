@@ -1,3 +1,8 @@
+/**
+ * web/utils/deeplinks.ts
+ * @notes A single page argument owns the remainder, including nested '&' and '#'. Decode only a fully escaped URL so literal '+' and % escapes in raw URLs survive. [near: if (/^https?%3a%2f%2f/i.test(raw)) {]
+ * @notes The official donate page always opens the native Donate screen. [near: if (destination.screen === 'section' && /^https?]
+ */
 export type Screen = 'home' | 'events' | 'stories' | 'maps' | 'more' | 'settings' | 'notifications' | 'donate' | 'event' | 'post' | 'section'
 
 export interface AppDestination {
@@ -23,8 +28,6 @@ function rawArgument(input: string, key: string): string | undefined {
   for (const start of starts) {
     if (!query.startsWith(marker, start)) continue
     const raw = query.slice(start + marker.length)
-    // A single page argument owns the remainder, including nested '&' and '#'.
-    // Decode only a fully escaped URL so literal '+' and % escapes in raw URLs survive.
     if (/^https?%3a%2f%2f/i.test(raw)) {
       try { return decodeURIComponent(raw.replace(/\+/g, '%20')) } catch { return raw }
     }
@@ -63,7 +66,6 @@ function parseIdentifier(value: string): AppDestination {
 /** Resolve a website URL, a native custom URI, or a web page argument. */
 export function parseAppRoute(input: string): AppDestination {
   const destination = resolveRoute(input)
-  // The official donate page always opens the native Donate screen.
   if (destination.screen === 'section' && /^https?:\/\/(www\.)?earthguardians\.org\/donate\/?([?#].*)?$/i.test(destination.argument || '')) {
     return { screen: 'donate' }
   }

@@ -1,3 +1,7 @@
+/**
+ * app/src/test/kotlin/org/earthguardians/app/data/parse/EgTextTest.kt
+ * @notes One apostrophe entity is enough — the expected string matches &amp; &lt; &gt; &quot; &#39; &nbsp; decoded. [near: assertEquals("& < > \" ' —", EgText.fromHtml("&a]
+ */
 package org.earthguardians.app.data.parse
 
 import org.junit.Assert.assertEquals
@@ -17,8 +21,6 @@ class EgTextTest {
 
     @Test
     fun `fromHtml decodes feed entities`() {
-        // One apostrophe entity is enough — the expected string matches
-        // &amp; &lt; &gt; &quot; &#39; &nbsp; decoded.
         assertEquals("& < > \" ' —", EgText.fromHtml("&amp; &lt; &gt; &quot; &#39; &nbsp;—"))
     }
 
