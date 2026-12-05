@@ -1,3 +1,8 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/design/DesignSystem.kt
+ * @notes The 6.dp inset matches the control padding so the thumb lines up with the Row below. [near: val segmentWidth = if (options.isEmpty() || maxW]
+ * @notes Sliding thumb reads as the iOS selector instead of per-segment swaps. [near: Box(]
+ */
 package org.earthguardians.app.ui.design
 
 import androidx.compose.animation.animateColorAsState
@@ -253,7 +258,6 @@ fun EgSegmentedControl(
             .border(1.dp, palette.glassStroke, shape)
             .height(38.dp),
     ) {
-        // The 6.dp inset matches the control padding so the thumb lines up with the Row below.
         val segmentWidth = if (options.isEmpty() || maxWidth == Dp.Infinity) 0.dp else (maxWidth - 6.dp) / options.size
         val thumbOffset by animateDpAsState(
             targetValue = segmentWidth * selectedIndex,
@@ -261,7 +265,6 @@ fun EgSegmentedControl(
             label = "egSegmentedThumb",
         )
         Box(Modifier.matchParentSize().padding(3.dp)) {
-            // Sliding thumb reads as the iOS selector instead of per-segment swaps.
             Box(
                 Modifier
                     .offset(x = thumbOffset)

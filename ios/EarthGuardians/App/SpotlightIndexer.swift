@@ -1,3 +1,7 @@
+/**
+ * ios/EarthGuardians/App/SpotlightIndexer.swift
+ * @notes Note the plural array parameter — deleteSearchableItems(withDomainIdentifier:) doesn't exist. [near: try? await CSSearchableIndex.default().deleteSea]
+ */
 import Foundation
 import CoreSpotlight
 import UniformTypeIdentifiers
@@ -28,7 +32,6 @@ public final class SpotlightIndexer {
                 attributeSet: attributes
             )
         }
-        // Note the plural array parameter — deleteSearchableItems(withDomainIdentifier:) doesn't exist.
         try? await CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [Self.domain])
         try? await CSSearchableIndex.default().indexSearchableItems(items)
     }

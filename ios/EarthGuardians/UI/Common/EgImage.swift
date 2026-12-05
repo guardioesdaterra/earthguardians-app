@@ -1,3 +1,7 @@
+/**
+ * ios/EarthGuardians/UI/Common/EgImage.swift
+ * @notes Size-neutral container: a `.fill` image reports a size larger than its frame, which used to widen the parent (rows/screens overflowed the device width). The overlay never takes part in layout, and the clip is applied to the container's own bounds. [near: Color.clear]
+ */
 import SwiftUI
 import EGCore
 
@@ -13,10 +17,6 @@ struct EgImage: View {
     var contentMode: ContentMode = .fill
 
     var body: some View {
-        // Size-neutral container: a `.fill` image reports a size larger than its
-        // frame, which used to widen the parent (rows/screens overflowed the
-        // device width). The overlay never takes part in layout, and the clip
-        // is applied to the container's own bounds.
         Color.clear
             .overlay(content)
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))

@@ -1,3 +1,18 @@
+/**
+ * ios/Packages/EGCore/Sources/EGCore/ContentRepository.swift
+ * @notes / Hook the notification coordinator sets: invoked after every successful sync. [near: public var onFeedSynced: ((EgFeed) -> Void)?]
+ * @notes MARK: - Refresh [near: /// Refreshes the events + blog feeds (force to ]
+ * @notes / Refreshes the events + blog feeds (force to bypass the 30-min TTL). [near: public func refreshFeed(force: Bool = false) asy]
+ * @notes Keep the last good feed through transient hiccups. [near: if mappedPosts.isEmpty && mappedEvents.isEmpty &]
+ * @notes / Refreshes the sitemap (force to bypass the 6-hour TTL). [near: public func refreshSitemap(force: Bool = false) ]
+ * @notes / Direct async URL fetch (non-blocking on cooperative threads). [near: public func fetchTextAsync(_ urlString: String) ]
+ * @notes / Blocking variant for non-async call sites (widget timeline provider). [near: public func fetchText(_ urlString: String) -> St]
+ * @notes / Sync network access is not allowed on the main thread — keeps call sites honest. [near: private static func blockingSemaphoreFetchWarnin]
+ * @notes MARK: - Mapping RSS → domain [near: static func mapPosts(_ items: [RssParser.RssItem]
+ * @notes / Event URLs look like /events/2025/6/14/project-grant-summit — parse the date. / Absolute links share the shape after the "events" segment, so anchor there / instead of using host-sensitive fixed indices ("https://host/events/…" / shifts segments by two). [near: static func dateFromEventSlug(_ url: String) -> ]
+ * @notes MARK: - JSON disk cache (offline-first) [near: private func restoreCache() async {]
+ * @notes / Gregorian calendar pinned to UTC so event slug dates are stable everywhere. [near: static let gregorianUTCFallback: Calendar = {]
+ */
 import Foundation
 import Combine
 
@@ -18,7 +33,6 @@ public final class ContentRepository: ObservableObject {
     private var feedSyncLock = NSLock()
     private var sitemapSyncLock = NSLock()
 
-    /// Hook the notification coordinator sets: invoked after every successful sync.
     public var onFeedSynced: ((EgFeed) -> Void)?
 
     public init(
@@ -45,9 +59,6 @@ public final class ContentRepository: ObservableObject {
         }
     }
 
-    // MARK: - Refresh
-
-    /// Refreshes the events + blog feeds (force to bypass the 30-min TTL).
     public func refreshFeed(force: Bool = false) async {
         guard feedSyncLock.withLock({ () -> Bool in
             if !force, lastFeedSyncAt > 0, Date().timeIntervalSince1970 - lastFeedSyncAt < Self.feedTTL { return false }
@@ -58,7 +69,6 @@ public final class ContentRepository: ObservableObject {
         async let events = Self.mapEvents(RssParser.parse(await fetchTextAsync(SitePaths.eventsFeedRSS)))
         let (mappedPosts, mappedEvents) = await (posts, events)
 
-        // Keep the last good feed through transient hiccups.
         if mappedPosts.isEmpty && mappedEvents.isEmpty && lastFeedSyncAt > 0 { return }
 
         let result = EgFeed(events: mappedEvents, posts: mappedPosts)
@@ -70,7 +80,6 @@ public final class ContentRepository: ObservableObject {
         onFeedSynced?(result)
     }
 
-    /// Refreshes the sitemap (force to bypass the 6-hour TTL).
     public func refreshSitemap(force: Bool = false) async {
         guard sitemapSyncLock.withLock({ () -> Bool in
             if !force, lastSitemapSyncAt > 0, Date().timeIntervalSince1970 - lastSitemapSyncAt < Self.sitemapTTL { return false }
@@ -91,7 +100,6 @@ public final class ContentRepository: ObservableObject {
         writeCache(SitemapCache(fetchedAt: Date(), urls: urls), name: "eg_sitemap_cache.json")
     }
 
-    /// Direct async URL fetch (non-blocking on cooperative threads).
     public func fetchTextAsync(_ urlString: String) async -> String {
         guard let url = URL(string: urlString) else { return "" }
         return await withCheckedContinuation { continuation in
@@ -106,7 +114,6 @@ public final class ContentRepository: ObservableObject {
         }
     }
 
-    /// Blocking variant for non-async call sites (widget timeline provider).
     public func fetchText(_ urlString: String) -> String {
         if Thread.isMainThread { return Self.blockingSemaphoreFetchWarning() ?? "" }
         var payload = ""
@@ -122,13 +129,10 @@ public final class ContentRepository: ObservableObject {
         return payload
     }
 
-    /// Sync network access is not allowed on the main thread — keeps call sites honest.
     private static func blockingSemaphoreFetchWarning() -> String? {
         assertionFailure("fetchText must not be called on the main thread; use fetchTextAsync")
         return nil
     }
-
-    // MARK: - Mapping RSS → domain
 
     static func mapPosts(_ items: [RssParser.RssItem]) -> [EgPost] {
         items.compactMap { item -> EgPost? in
@@ -164,10 +168,6 @@ public final class ContentRepository: ObservableObject {
         }
     }
 
-    /// Event URLs look like /events/2025/6/14/project-grant-summit — parse the date.
-    /// Absolute links share the shape after the "events" segment, so anchor there
-    /// instead of using host-sensitive fixed indices ("https://host/events/…"
-    /// shifts segments by two).
     static func dateFromEventSlug(_ url: String) -> Date? {
         let noQuery = String(url.split(separator: "?", maxSplits: 1).first ?? Substring())
         let segments = noQuery.split(separator: "/").map(String.init)
@@ -180,8 +180,6 @@ public final class ContentRepository: ObservableObject {
         components.year = year; components.month = month; components.day = day
         return Calendar.gregorianUTCFallback.date(from: components)
     }
-
-    // MARK: - JSON disk cache (offline-first)
 
     private func restoreCache() async {
         if let feedCache: FeedCache = readCache(name: "eg_feed_cache.json"), !feedCache.feed.posts.isEmpty || !feedCache.feed.events.isEmpty {
@@ -216,7 +214,6 @@ extension String {
 }
 
 extension Calendar {
-    /// Gregorian calendar pinned to UTC so event slug dates are stable everywhere.
     static let gregorianUTCFallback: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current

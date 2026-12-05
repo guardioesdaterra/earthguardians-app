@@ -16,6 +16,8 @@
  * site is offline-first, exactly like the app — a stale bake beats no build.
  *
  * Usage: node scripts/fetch-feeds.mjs
+ * @notes Content HTML: content:encoded when the site provides it, else the rich description CDATA (Squarespace sometimes ships the article only once). [near: const contentHtml = encoded || descRaw]
+ * @notes Stores always keep the committed cache on failure — never fail the build. [near: console.warn('feeds: aborted —', err && err.mess]
  */
 import { writeFile } from 'node:fs/promises'
 import { mkdirSync } from 'node:fs'
@@ -135,8 +137,6 @@ function parseItems(xml, isEvent) {
         description: down(descRaw) || null,
       })
     } else {
-      // Content HTML: content:encoded when the site provides it, else the rich
-      // description CDATA (Squarespace sometimes ships the article only once).
       const contentHtml = encoded || descRaw
       out.push({
         url: link,
@@ -210,6 +210,5 @@ async function main() {
 }
 
 main().catch((err) => {
-  // Stores always keep the committed cache on failure — never fail the build.
   console.warn('feeds: aborted —', err && err.message)
 })

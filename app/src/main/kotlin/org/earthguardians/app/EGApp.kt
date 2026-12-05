@@ -1,3 +1,7 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/EGApp.kt
+ * @notes Seed the seen-set so a cold sync doesn't spam everything at once. [near: graph.scope.launch { graph.notifications.seedFro]
+ */
 package org.earthguardians.app
 
 import android.app.Application
@@ -21,7 +25,6 @@ class EGApp : Application(), Configuration.Provider {
         graph = AppGraph(this)
         graph.notifications.ensureChannels()
         SyncWorker.schedule(this)
-        // Seed the seen-set so a cold sync doesn't spam everything at once.
         graph.scope.launch { graph.notifications.seedFromHistory() }
     }
 

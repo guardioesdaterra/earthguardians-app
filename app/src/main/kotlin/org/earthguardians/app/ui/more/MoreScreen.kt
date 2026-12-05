@@ -1,3 +1,8 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/more/MoreScreen.kt
+ * @notes ── Fully dynamic sitemap index ──────────────────────────── [near: item {]
+ * @notes Chips instead of a 160-row list: scannable, dense, still fully tappable. [near: FlowRow(]
+ */
 package org.earthguardians.app.ui.more
 
 import androidx.compose.foundation.background
@@ -136,7 +141,6 @@ internal fun MoreScreen(
             }
         }
 
-        // ── Fully dynamic sitemap index ────────────────────────────
         item {
             when (val sm = sitemap) {
                 is org.earthguardians.app.data.model.SitemapUiState.Ready -> {
@@ -306,7 +310,6 @@ private fun SitemapIndexCard(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        // Chips instead of a 160-row list: scannable, dense, still fully tappable.
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),

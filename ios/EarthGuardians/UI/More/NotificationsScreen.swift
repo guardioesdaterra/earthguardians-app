@@ -1,3 +1,7 @@
+/**
+ * ios/EarthGuardians/UI/More/NotificationsScreen.swift
+ * @notes iOS behavior: tapping opens it and clears the dot. [near: if !record.read {]
+ */
 import SwiftUI
 import EGCore
 
@@ -46,7 +50,6 @@ struct NotificationsScreen: View {
                     LazyVStack(spacing: 8) {
                         ForEach(items) { record in
                             NotificationRow(record: record) {
-                                // iOS behavior: tapping opens it and clears the dot.
                                 if !record.read {
                                     graph.notifications.markRead(record.id)
                                 }

@@ -1,3 +1,7 @@
+/**
+ * ios/EarthGuardians/UI/Design/DesignSystem.swift
+ * @notes Sliding thumb reads as the iOS selector instead of per-segment swaps. [near: Capsule()]
+ */
 import SwiftUI
 import UIKit
 
@@ -580,7 +584,6 @@ public struct EgSegmented: View {
             let segmentWidth = options.isEmpty ? 0 : (geo.size.width - 6) / CGFloat(options.count)
             let clampedIndex = min(max(selection, 0), max(options.count - 1, 0))
             ZStack(alignment: .leading) {
-                // Sliding thumb reads as the iOS selector instead of per-segment swaps.
                 Capsule()
                     .fill(palette.onBackground)
                     .frame(width: segmentWidth, height: geo.size.height - 6)

@@ -1,3 +1,10 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/notifications/NotificationCoordinator.kt
+ * @notes Fresh install or first-ever sync: baseline the ENTIRE current catalog silently. This is the flood guard — a 3-year-old backlog of stories must never reach the user as "new" notifications. [near: if (known.isEmpty()) {]
+ * @notes Account for everything currently visible — not just the 2+3 just notified — so the next sync never re-drips the remaining backlog. [near: prefs.saveFeedSeen(]
+ * @notes POST_NOTIFICATIONS is a runtime permission; silent no-op when not granted. [near: runCatching { notifications.notify(record.id.has]
+ * @notes Mirror into the in-app Notification Center — ids de-duplicated so a re-push of the same route updates the row instead of stacking rows. [near: val existing = prefs.notifications.first()]
+ */
 package org.earthguardians.app.notifications
 
 import android.Manifest
@@ -76,9 +83,6 @@ class NotificationCoordinator(
     suspend fun onFeedSynced(feed: EgFeed) {
         val known = prefs.feedSeen.first()
 
-        // Fresh install or first-ever sync: baseline the ENTIRE current catalog
-        // silently. This is the flood guard — a 3-year-old backlog of stories
-        // must never reach the user as "new" notifications.
         if (known.isEmpty()) {
             prefs.saveFeedSeen(feed.events.map { it.url } + feed.posts.map { it.url })
             seedFromHistory()
@@ -106,8 +110,6 @@ class NotificationCoordinator(
             )
         }
 
-        // Account for everything currently visible — not just the 2+3 just
-        // notified — so the next sync never re-drips the remaining backlog.
         prefs.saveFeedSeen(
             feed.events.map { it.url } +
                 feed.posts.map { it.url } +
@@ -161,11 +163,8 @@ class NotificationCoordinator(
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
 
-        // POST_NOTIFICATIONS is a runtime permission; silent no-op when not granted.
         runCatching { notifications.notify(record.id.hashCode(), builder.build()) }
 
-        // Mirror into the in-app Notification Center — ids de-duplicated so a
-        // re-push of the same route updates the row instead of stacking rows.
         val existing = prefs.notifications.first()
         prefs.saveNotifications(
             (listOf(record) + existing).distinctBy { it.id }.take(30),

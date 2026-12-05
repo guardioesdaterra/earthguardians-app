@@ -1,3 +1,13 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/data/repo/SiteCatalog.kt
+ * @notes ── Who We Are ──────────────────────────────────────────────── [near: add(SiteSection("Our Story", "From frontlines to]
+ * @notes ── Our People — live director & speaker profiles ───────────── [near: add(SiteSection("Catherine K. Mongella", "Execut]
+ * @notes Youth Council speaker profiles (Sub-collection pages) [near: add(SiteSection("Leala Pourier", "Youth Council ]
+ * @notes ── Get Involved ────────────────────────────────────────────── [near: add(SiteSection("Join or Start a Crew", "Your lo]
+ * @notes ── Programs & Maps (EG-Maps integration) ───────────────────── [near: add(SiteSection("EG-Maps", "The interactive guar]
+ * @notes ── Resources ───────────────────────────────────────────────── [near: add(SiteSection("Your Resources", "Everything yo]
+ * @notes ── More ────────────────────────────────────────────────────── [near: add(SiteSection("Contact Us", "We reply, we're h]
+ */
 package org.earthguardians.app.data.repo
 
 import org.earthguardians.app.data.model.SectionAccent
@@ -15,7 +25,6 @@ import org.earthguardians.app.data.model.SiteSection
 object SiteCatalog {
 
     val sections: List<SiteSection> = buildList {
-        // ── Who We Are ────────────────────────────────────────────────
         add(SiteSection("Our Story", "From frontlines to the UN", "our-story", SectionGroup.About, SectionAccent.Neutral))
         add(SiteSection("Our Team", "Youth at the helm", "eg-team", SectionGroup.About, SectionAccent.Neutral))
         add(SiteSection("Our Impact", "Reports, wins and metrics", "eg-impact", SectionGroup.About, SectionAccent.Green))
@@ -23,7 +32,6 @@ object SiteCatalog {
         add(SiteSection("Board of Directors", "Governance with purpose", "board-of-directors", SectionGroup.About))
         add(SiteSection("Jobs", "Work for the movement", "jobs", SectionGroup.About))
 
-        // ── Our People — live director & speaker profiles ─────────────
         add(SiteSection("Catherine K. Mongella", "Executive Director · speaker", "catherine-mongella-speakersbureau", SectionGroup.People))
         add(SiteSection("Tyler Massias", "Director, Speakers Bureau & public policy", "tyler-massias", SectionGroup.People))
         add(SiteSection("Marlow Baines", "Co-Youth Director · poet & organizer", "marlow", SectionGroup.People))
@@ -33,12 +41,10 @@ object SiteCatalog {
         add(SiteSection("Moudjiba Zakari", "Global Crew Director", "moudjbath", SectionGroup.People))
         add(SiteSection("Rejoice", "Africa program coordinator & speaker", "rejoice-speakersbureau", SectionGroup.People))
 
-        // Youth Council speaker profiles (Sub-collection pages)
         add(SiteSection("Leala Pourier", "Youth Council · social media lead", "youth-councils/leala-pourier-speakersbureau", SectionGroup.People, SectionAccent.Green))
         add(SiteSection("Nina Berglund", "Youth Council · land & water defender", "youth-councils/nina-berglund", SectionGroup.People, SectionAccent.Green))
         add(SiteSection("Maya Lazzaro", "Youth Council · communications director", "youth-councils/maya-lazzaro", SectionGroup.People, SectionAccent.Green))
 
-        // ── Get Involved ──────────────────────────────────────────────
         add(SiteSection("Join or Start a Crew", "Your local circle of guardians", "crews", SectionGroup.Involve, SectionAccent.Green))
         add(SiteSection("Crews Hub", "Agency, community and collective action", "crews-2", SectionGroup.Involve, SectionAccent.Green))
         add(SiteSection("Sign Up Your Crew", "Register an existing crew", "crews-sign-up-1", SectionGroup.Involve))
@@ -62,13 +68,11 @@ object SiteCatalog {
         add(SiteSection("Birthday Pledge", "Celebrate by giving back", "birthday-pledge", SectionGroup.Involve))
         add(SiteSection("Join the Revolution", "The movement awaits", "jointherevolution", SectionGroup.Involve, SectionAccent.Red))
 
-        // ── Programs & Maps (EG-Maps integration) ─────────────────────
         add(SiteSection("EG-Maps", "The interactive guardian map", "eg-maps", SectionGroup.Explore, SectionAccent.Green))
         add(SiteSection("Endangered Species Map", "Species on the edge, region by region", "endangered-species-map", SectionGroup.Explore, SectionAccent.Green))
         add(SiteSection("Grant Map", "Micro-grants on the atlas", "eg-grants", SectionGroup.Explore, SectionAccent.Green))
         add(SiteSection("Our Programs", "Crews, grants, trainings", "eg-programs", SectionGroup.Explore, SectionAccent.Neutral))
 
-        // ── Resources ─────────────────────────────────────────────────
         add(SiteSection("Your Resources", "Everything you need", "eg-resources", SectionGroup.Resources))
         add(SiteSection("Guides & Toolkits", "Project guides to act with", "eg-projectguides-toolkits", SectionGroup.Resources))
         add(SiteSection("Project Grants", "Micro-grants for crews", "project-grants", SectionGroup.Resources, SectionAccent.Green))
@@ -79,7 +83,6 @@ object SiteCatalog {
         add(SiteSection("Waste Reduction", "Sustainable solutions guide", "sustainable-solutions-waste-reduction", SectionGroup.Resources, SectionAccent.Green))
         add(SiteSection("Recipe Contest", "Cook for the climate", "recipe-contest", SectionGroup.Resources))
 
-        // ── More ──────────────────────────────────────────────────────
         add(SiteSection("Contact Us", "We reply, we're human", "contact", SectionGroup.Utility))
         add(SiteSection("Subscribe", "Newsletter, monthly", "subscribe", SectionGroup.Utility))
         add(SiteSection("Thank You, Donor", "A little gratitude landing", "thank-you-for-becoming-a-giver", SectionGroup.Utility))

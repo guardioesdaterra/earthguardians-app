@@ -1,3 +1,10 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/graph/AppGraph.kt
+ * @notes Custom scheme: earthguardians://<target>[?args] [near: if (uri.startsWith("earthguardians://")) {]
+ * @notes Web app links: every page of the site opens in the themed in-app browser. [near: if (uri.startsWith("http://", ignoreCase = true)]
+ * @notes This route has one URL argument. Capture the remainder rather than splitting on '&' or '#', which may belong to the nested URL itself. [near: val raw = substring(start + marker.length)]
+ * @notes Shortcut URLs may already be encoded; raw URLs must not be form-decoded because '+' can be a literal character in their query string. [near: val normalized = if (isFullyEncodedWebUrl) {]
+ */
 package org.earthguardians.app.graph
 
 import android.content.Context
@@ -34,7 +41,6 @@ object Deeplinks {
         if (uriString.isNullOrBlank()) return null
         val uri = uriString.trim()
 
-        // Custom scheme: earthguardians://<target>[?args]
         if (uri.startsWith("earthguardians://")) {
             val rest = uri.removePrefix("earthguardians://").trimStart('/')
             val noQuery = rest.substringBefore('?')
@@ -49,7 +55,6 @@ object Deeplinks {
             }
         }
 
-        // Web app links: every page of the site opens in the themed in-app browser.
         if (uri.startsWith("http://", ignoreCase = true) || uri.startsWith("https://", ignoreCase = true)) {
             val host = runCatching { java.net.URI(uri).host?.lowercase() }.getOrNull()
             if (host == "www.earthguardians.org" || host == "earthguardians.org") {
@@ -69,13 +74,9 @@ object Deeplinks {
         }
         val start = keyStarts.firstOrNull { substring(it).startsWith(marker) } ?: return null
 
-        // This route has one URL argument. Capture the remainder rather than
-        // splitting on '&' or '#', which may belong to the nested URL itself.
         val raw = substring(start + marker.length)
         val isFullyEncodedWebUrl = raw.startsWith("http%3A%2F%2F", ignoreCase = true) ||
             raw.startsWith("https%3A%2F%2F", ignoreCase = true)
-        // Shortcut URLs may already be encoded; raw URLs must not be form-decoded
-        // because '+' can be a literal character in their query string.
         val normalized = if (isFullyEncodedWebUrl) {
             runCatching { java.net.URLDecoder.decode(raw, "UTF-8") }.getOrDefault(raw)
         } else {
