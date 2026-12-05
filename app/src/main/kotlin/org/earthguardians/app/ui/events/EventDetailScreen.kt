@@ -1,3 +1,8 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/events/EventDetailScreen.kt
+ * @notes Feed still syncing: show a shaped skeleton, never a fake error. [near: is FeedUiState.Loading -> {]
+ * @notes Synced but the event is genuinely gone from the feed. [near: else -> item {]
+ */
 package org.earthguardians.app.ui.events
 
 import android.content.Intent
@@ -111,7 +116,6 @@ internal fun EventDetailScreen(
 
         if (event == null) {
             when (feed) {
-                // Feed still syncing: show a shaped skeleton, never a fake error.
                 is FeedUiState.Loading -> {
                     item {
                         ShimmerCard(
@@ -143,7 +147,6 @@ internal fun EventDetailScreen(
                     }
                 }
 
-                // Synced but the event is genuinely gone from the feed.
                 else -> item {
                     Box(Modifier.padding(top = 30.dp)) {
                         EmptyState(

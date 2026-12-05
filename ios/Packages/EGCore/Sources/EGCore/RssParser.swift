@@ -1,3 +1,11 @@
+/**
+ * ios/Packages/EGCore/Sources/EGCore/RssParser.swift
+ * @notes / First image from media:thumbnail, media:content or enclosure, if any. [near: public var imageUrl: String?]
+ * @notes / RFC-822 pubDate → Date (nil when absent/unparseable). [near: public static func parsePubDate(_ raw: String?) ]
+ * @notes / Shared local-name helper: "media:thumbnail" → "thumbnail". [near: static func localName(_ elementName: String) -> ]
+ * @notes / Element types whose text is buffered; nested markup inside the / (CDATA-wrapped) description/content must not wipe the buffer mid-tag. [near: static let handledElements: Set<String> = []
+ * @notes enclosure + media:thumbnail/media:content may carry the image. [near: if let url = attributeDict["url"], item.imageUrl]
+ */
 import Foundation
 
 /**
@@ -13,7 +21,6 @@ public enum RssParser {
         public var description: String?
         public var contentHtml: String?
         public var pubDate: String?
-        /// First image from media:thumbnail, media:content or enclosure, if any.
         public var imageUrl: String?
         public var category: String?
     }
@@ -27,7 +34,6 @@ public enum RssParser {
         return delegate.items
     }
 
-    /// RFC-822 pubDate → Date (nil when absent/unparseable).
     public static func parsePubDate(_ raw: String?) -> Date? {
         guard let raw = raw, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         let formats = [
@@ -50,13 +56,10 @@ public enum RssParser {
         parsePubDate(raw)?.timeIntervalSince1970
     }
 
-    /// Shared local-name helper: "media:thumbnail" → "thumbnail".
     static func localName(_ elementName: String) -> String {
         elementName.split(separator: ":").last.map(String.init) ?? elementName
     }
 
-    /// Element types whose text is buffered; nested markup inside the
-    /// (CDATA-wrapped) description/content must not wipe the buffer mid-tag.
     static let handledElements: Set<String> = [
         "item", "title", "link", "description", "encoded", "pubDate", "category",
     ]
@@ -85,7 +88,6 @@ public enum RssParser {
             }
             switch name {
             case "enclosure", "thumbnail", "content":
-                // enclosure + media:thumbnail/media:content may carry the image.
                 if let url = attributeDict["url"], item.imageUrl == nil { item.imageUrl = url }
             default:
                 break

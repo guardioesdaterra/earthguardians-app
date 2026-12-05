@@ -1,3 +1,9 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/more/SettingsScreen.kt
+ * @notes ── Appearance ───────────────────────────────────────────── [near: GlassCard(]
+ * @notes ── Notifications ────────────────────────────────────────── [near: GlassCard(]
+ * @notes ── About ────────────────────────────────────────────────── [near: GlassCard(]
+ */
 package org.earthguardians.app.ui.more
 
 import android.content.Intent
@@ -79,7 +85,6 @@ internal fun SettingsScreen(
             LargeTitle(title = "Settings", modifier = Modifier.padding(start = 2.dp))
         }
 
-        // ── Appearance ─────────────────────────────────────────────
         GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,7 +111,6 @@ internal fun SettingsScreen(
             )
         }
 
-        // ── Notifications ──────────────────────────────────────────
         GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
@@ -149,7 +153,6 @@ internal fun SettingsScreen(
             )
         }
 
-        // ── About ──────────────────────────────────────────────────
         GlassCard(
             modifier = Modifier
                 .fillMaxWidth()

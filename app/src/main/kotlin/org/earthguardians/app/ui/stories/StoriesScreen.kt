@@ -1,3 +1,8 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/ui/stories/StoriesScreen.kt
+ * @notes The Vue shell's esm.sh modules resolve asynchronously, often after onPageFinished — delivery is retried by deliveryJs(); no need to fire here. [near: }]
+ * @notes Re-delivered whenever the payload changes (post, theme). [near: view.evaluateJavascript(deliveryJs(payload), nul]
+ */
 package org.earthguardians.app.ui.stories
 
 import android.annotation.SuppressLint
@@ -235,15 +240,11 @@ internal fun StoryReaderScreen(
                         setBackgroundColor(palette.background.toArgb())
                         addJavascriptInterface(bridge, "EGAndroid")
                         webViewClient = object : WebViewClient() {
-                            // The Vue shell's esm.sh modules resolve asynchronously,
-                            // often after onPageFinished — delivery is retried by
-                            // deliveryJs(); no need to fire here.
                         }
                         loadUrl(READER_URL)
                     }
                 },
                 update = { view ->
-                    // Re-delivered whenever the payload changes (post, theme).
                     view.evaluateJavascript(deliveryJs(payload), null)
                 },
                 modifier = Modifier

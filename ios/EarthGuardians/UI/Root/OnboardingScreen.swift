@@ -1,3 +1,10 @@
+/**
+ * ios/EarthGuardians/UI/Root/OnboardingScreen.swift
+ * @notes / One photo per slide: a caption chip above a single full-width showcase tile. [near: private func slideArtwork(_ slide: OnboardingSli]
+ * @notes / Small glass status chip above every showcase; pulse = the view is live/interactive. [near: private func captionChip(_ text: String, pulse: ]
+ * @notes / One decorative photo tile with an iOS-style hairline. / Every foreground photo in onboarding renders through this tile — exactly one / image per slide, never stacked, never rotated, never at reduced opacity. [near: private func photoTile(]
+ * @notes / Per-page backdrop: a single full-bleed official photo dimmed by one vertical / scrim. No wallpaper grids, no pillar walls — exactly one image behind the copy. [near: @ViewBuilder]
+ */
 import SwiftUI
 import UserNotifications
 
@@ -203,7 +210,6 @@ struct OnboardingScreen: View {
         .padding(.vertical, 12)
     }
 
-    /// One photo per slide: a caption chip above a single full-width showcase tile.
     private func slideArtwork(_ slide: OnboardingSlide) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             captionChip(slide.caption, pulse: slide.captionPulse)
@@ -215,7 +221,6 @@ struct OnboardingScreen: View {
         .accessibilityLabel(slide.imageDescription)
     }
 
-    /// Small glass status chip above every showcase; pulse = the view is live/interactive.
     private func captionChip(_ text: String, pulse: Bool = false) -> some View {
         HStack(spacing: 7) {
             if pulse {
@@ -252,9 +257,6 @@ struct OnboardingScreen: View {
         }
     }
 
-    /// One decorative photo tile with an iOS-style hairline.
-    /// Every foreground photo in onboarding renders through this tile — exactly one
-    /// image per slide, never stacked, never rotated, never at reduced opacity.
     private func photoTile(
         _ asset: String,
         cornerRadius: CGFloat = 20,
@@ -279,8 +281,6 @@ struct OnboardingScreen: View {
         )
     }
 
-    /// Per-page backdrop: a single full-bleed official photo dimmed by one vertical
-    /// scrim. No wallpaper grids, no pillar walls — exactly one image behind the copy.
     @ViewBuilder
     private var onboardingBackdrop: some View {
         ZStack {

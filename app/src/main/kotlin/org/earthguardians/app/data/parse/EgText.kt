@@ -1,10 +1,13 @@
+/**
+ * app/src/main/kotlin/org/earthguardians/app/data/parse/EgText.kt
+ * @notes Letter-anchored so decoded plain-text `<`/`>` can't form a "tag": the literal "< >" produced by "&lt; &gt;" must survive fromHtml. [near: private val tagRegex = Regex("</?[A-Za-z][^>]*>"]
+ * @notes Explicit String type: the forEach lambda captures `out` and mutates it, and captured vars are seen with their declared type — inferring `String?` from the initializer would make `out.replace` illegal there. [near: var out: String = raw]
+ */
 package org.earthguardians.app.data.parse
 
 /** Pure-Kotlin HTML/text helpers (unit-testable, no Android deps). */
 object EgText {
 
-    // Letter-anchored so decoded plain-text `<`/`>` can't form a "tag": the
-    // literal "< >" produced by "&lt; &gt;" must survive fromHtml.
     private val tagRegex = Regex("</?[A-Za-z][^>]*>")
     private val whitespaceRegex = Regex("\\s+")
 
@@ -36,9 +39,6 @@ object EgText {
     /** Entity-only decode (tags preserved) for raw CDATA text collected by the parser. */
     fun decodeFeedEntities(raw: String?): String {
         if (raw == null) return ""
-        // Explicit String type: the forEach lambda captures `out` and mutates
-        // it, and captured vars are seen with their declared type — inferring
-        // `String?` from the initializer would make `out.replace` illegal there.
         var out: String = raw
         entities.forEach { (entity, replacement) -> out = out.replace(entity, replacement) }
         return out

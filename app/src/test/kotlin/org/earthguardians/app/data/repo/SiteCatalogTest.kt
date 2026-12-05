@@ -1,3 +1,8 @@
+/**
+ * app/src/test/kotlin/org/earthguardians/app/data/repo/SiteCatalogTest.kt
+ * @notes /youth-councils and /regional-directors 404 on the live site (checked Oct 2026); the real pages are the profile sub-pages and eg-team. [near: assertEquals(null, SiteCatalog.byPath("youth-cou]
+ * @notes Sub-collection profile pages must keep their folder prefix. [near: assertTrue(people.any { it.url.contains("/youth-]
+ */
 package org.earthguardians.app.data.repo
 
 import org.earthguardians.app.data.model.SectionAccent
@@ -76,8 +81,6 @@ class SiteCatalogTest {
 
     @Test
     fun `dead site pages are never linked`() {
-        // /youth-councils and /regional-directors 404 on the live site (checked
-        // Oct 2026); the real pages are the profile sub-pages and eg-team.
         assertEquals(null, SiteCatalog.byPath("youth-councils"))
         assertEquals(null, SiteCatalog.byPath("regional-directors"))
     }
@@ -89,7 +92,6 @@ class SiteCatalogTest {
         assertTrue(people.any { it.path == "tyler-massias" })
         assertTrue(people.any { it.path == "catherine-mongella-speakersbureau" })
         assertTrue(people.any { it.path == "youth-councils/nina-berglund" })
-        // Sub-collection profile pages must keep their folder prefix.
         assertTrue(people.any { it.url.contains("/youth-councils/") })
     }
 }

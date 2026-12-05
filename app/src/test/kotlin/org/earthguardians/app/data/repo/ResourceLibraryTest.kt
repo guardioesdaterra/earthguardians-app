@@ -1,3 +1,7 @@
+/**
+ * app/src/test/kotlin/org/earthguardians/app/data/repo/ResourceLibraryTest.kt
+ * @notes The records consist of URLs, labels and metadata; media/content fields are intentionally absent. [near: assertTrue(ResourceLibrary.resources.none { it.s]
+ */
 package org.earthguardians.app.data.repo
 
 import org.earthguardians.app.data.model.ResourceCategory
@@ -91,7 +95,6 @@ class ResourceLibraryTest {
     @Test
     fun `catalog stores no editorial summaries or media payloads`() {
         assertFalse(ResourceLibrary.resources.any { it.searchTerms.any(String::isBlank) })
-        // The records consist of URLs, labels and metadata; media/content fields are intentionally absent.
         assertTrue(ResourceLibrary.resources.none { it.source.canonicalUrl.contains("drive.google.com") })
     }
 }

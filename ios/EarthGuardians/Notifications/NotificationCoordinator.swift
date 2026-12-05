@@ -1,3 +1,15 @@
+/**
+ * ios/EarthGuardians/Notifications/NotificationCoordinator.swift
+ * @notes / In-app Notification Center history (mirrors of everything posted). [near: @Published public private(set) var history: [Sto]
+ * @notes MARK: - Notification center mutations [near: public func markAllRead() {]
+ * @notes / Registers the three iOS notification categories (idempotent, run at launch). [near: public func ensureCategories() {]
+ * @notes / iOS authorization state (mirrors Android POST_NOTIFICATIONS check). [near: public func hasPermission() async -> Bool {]
+ * @notes / Requests authorization (called from the onboarding toggle). [near: public func requestAuthorizationIfWanted(_ wante]
+ * @notes / Marks the seen set from persisted history so a sync never double-notifies. [near: private func seedFromHistory() {]
+ * @notes / Called by the background sync after a successful feed refresh. [near: public func onFeedSynced(_ feed: EgFeed) async {]
+ * @notes / Posts system-side (when allowed) and always mirrors into the app's / in-app Notification Center — same behavior as the Android twin. [near: public func push(title: String, message: String,]
+ * @notes Mirror into the in-app center (cap at 30 like Android). [near: var updated = history]
+ */
 import Foundation
 import UserNotifications
 import EGCore
@@ -38,15 +50,12 @@ public final class NotificationCoordinator: ObservableObject {
     private var seenIDs = Set<String>()
     private var seeded = false
 
-    /// In-app Notification Center history (mirrors of everything posted).
     @Published public private(set) var history: [StoredNotification] = []
 
     public init(prefs: PrefsRepository) {
         self.prefs = prefs
         history = prefs.notifications
     }
-
-    // MARK: - Notification center mutations
 
     public func markAllRead() {
         let updated = history.map { $0.copy(read: true) }
@@ -65,7 +74,6 @@ public final class NotificationCoordinator: ObservableObject {
         history = []
     }
 
-    /// Registers the three iOS notification categories (idempotent, run at launch).
     public func ensureCategories() {
         let center = UNUserNotificationCenter.current()
         center.setNotificationCategories(Set(Channel.allCases.map { channel in
@@ -80,7 +88,6 @@ public final class NotificationCoordinator: ObservableObject {
         }))
     }
 
-    /// iOS authorization state (mirrors Android POST_NOTIFICATIONS check).
     public func hasPermission() async -> Bool {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().getNotificationSettings { settings in
@@ -90,21 +97,18 @@ public final class NotificationCoordinator: ObservableObject {
         }
     }
 
-    /// Requests authorization (called from the onboarding toggle).
     public func requestAuthorizationIfWanted(_ wanted: Bool) async {
         guard wanted else { return }
         _ = try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .badge, .sound])
     }
 
-    /// Marks the seen set from persisted history so a sync never double-notifies.
     private func seedFromHistory() {
         guard !seeded else { return }
         seenIDs = Set(prefs.notifications.map(\.id))
         seeded = true
     }
 
-    /// Called by the background sync after a successful feed refresh.
     public func onFeedSynced(_ feed: EgFeed) async {
         seedFromHistory()
         let known = seenIDs
@@ -139,8 +143,6 @@ public final class NotificationCoordinator: ObservableObject {
         )
     }
 
-    /// Posts system-side (when allowed) and always mirrors into the app's
-    /// in-app Notification Center — same behavior as the Android twin.
     public func push(title: String, message: String, route: String, channel: Channel) async {
         let record = StoredNotification(
             id: route,
@@ -163,7 +165,6 @@ public final class NotificationCoordinator: ObservableObject {
         )
         try? await UNUserNotificationCenter.current().add(request)
 
-        // Mirror into the in-app center (cap at 30 like Android).
         var updated = history
         updated.insert(record, at: 0)
         let capped = Array(updated.prefix(30))

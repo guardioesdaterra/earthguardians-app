@@ -1,3 +1,12 @@
+/**
+ * ios/EarthGuardians/UI/Maps/MapsScreen.swift
+ * @notes / Depth of the embedded EG-Maps view (0 = 2D, 1 = Globe), same as the PWA's 2D/3D dock. [near: @State private var depth = 0]
+ * @notes Same Crews / Project Grants / All Maps tabs as the PWA, in both experiences. [near: EgSegmented(options: ["Crews", "Project Grants",]
+ * @notes Reload only when the tab or 2D/3D choice changed, not on every SwiftUI refresh. [near: if context.coordinator.loadedURL != url {]
+ * @notes One marker per crew location at every zoom level (no region aggregation). [near: private var showsRegionAggregates: Bool { false ]
+ * @notes Tier colors stay inside the EG palette: white → green → red. [near: let total = max(0, grant.direct_beneficiaries) +]
+ * @notes MKMapView's native legal attribution control remains visible with Apple's full map-source terms. [near: Text("Satellite imagery · Map data © Apple")]
+ */
 import SwiftUI
 import MapKit
 import WebKit
@@ -10,7 +19,6 @@ struct MapsScreen: View {
     let openURL: (String) -> Void
     @State private var selection = 0
     @State private var experience = 0
-    /// Depth of the embedded EG-Maps view (0 = 2D, 1 = Globe), same as the PWA's 2D/3D dock.
     @State private var depth = 0
     @State private var focusedCrew: CrewLocation?
     @State private var focusedProject: ProjectGrant?
@@ -20,7 +28,6 @@ struct MapsScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 LargeTitle("Maps", subtitle: "Crews and projects caring for our shared home.")
                 EgSegmented(options: ["Native", "EG-Maps"], selection: $experience)
-                // Same Crews / Project Grants / All Maps tabs as the PWA, in both experiences.
                 EgSegmented(options: ["Crews", "Project Grants", "All Maps"], selection: $selection)
                 if experience == 1 && selection < 2 {
                     EgSegmented(options: ["2D", "3D"], selection: $depth)
@@ -103,7 +110,6 @@ private struct MapsHomeWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
-        // Reload only when the tab or 2D/3D choice changed, not on every SwiftUI refresh.
         if context.coordinator.loadedURL != url {
             context.coordinator.loadedURL = url
             webView.load(URLRequest(url: url))
@@ -247,7 +253,6 @@ private struct CrewsMapScreen: View {
 
     private var filteredLocations: [CrewLocation] { locations.filter { matches($0.searchText) } }
     private var filteredRegions: [CrewRegion] { regions.filter { matches($0.searchText) } }
-    // One marker per crew location at every zoom level (no region aggregation).
     private var showsRegionAggregates: Bool { false }
     private var crewLegendText: String {
         if showsRegionAggregates {
@@ -507,7 +512,6 @@ private struct ProjectGrantsMapScreen: View {
                         subtitle: { $0.country_province },
                         glyph: { _ in "G" },
                         tint: { grant in
-                            // Tier colors stay inside the EG palette: white → green → red.
                             let total = max(0, grant.direct_beneficiaries) + max(0, grant.indirect_beneficiaries)
                             if total >= 10_000 { return egMarkerRed }
                             if total >= 1_000 { return egMarkerGreen }
@@ -899,7 +903,6 @@ private func mapLegend(text: String) -> some View {
 }
 
 private func attributionLabel() -> some View {
-    // MKMapView's native legal attribution control remains visible with Apple's full map-source terms.
     Text("Satellite imagery · Map data © Apple")
         .font(.system(size: 10, weight: .medium))
         .foregroundColor(.secondary)

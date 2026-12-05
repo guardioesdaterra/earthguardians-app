@@ -1,3 +1,9 @@
+/**
+ * web/composables/useEgFeed.ts
+ * @notes Bundled content is a snapshot, never assumed fresh until the first request succeeds. [near: const stale = useState<boolean>('eg-feed-stale',]
+ * @notes Match Android's first-sync behavior: establish a baseline silently, rather than notifying about the entire archived feed on a fresh install. [near: try { localStorage.setItem(seenKey, JSON.stringi]
+ * @notes Treat an unreadable/corrupt marker as a first sync to avoid an alert flood. [near: try { localStorage.setItem(seenKey, JSON.stringi]
+ */
 import feedCache from '../cache/eg_feed_cache.json'
 import { useEgNotifications, type EgNotificationItem } from './useEgNotifications'
 
@@ -42,7 +48,6 @@ function notificationFor(kind: 'event' | 'post', url: string, title: string, bas
 export function useEgFeed() {
   const feed = useState('eg-feed', () => cachedFeed)
   const status = useState<EgFeedStatus>('eg-feed-status', () => hasCachedFeed ? 'ready' : 'loading')
-  // Bundled content is a snapshot, never assumed fresh until the first request succeeds.
   const stale = useState<boolean>('eg-feed-stale', () => hasCachedFeed)
   const refreshing = useState<boolean>('eg-feed-refreshing', () => false)
   const error = useState<string>('eg-feed-error', () => '')
@@ -73,8 +78,6 @@ export function useEgFeed() {
       try { priorRaw = localStorage.getItem(seenKey) } catch { /* Continue loading the feed if storage is blocked. */ }
 
       if (priorRaw === null) {
-        // Match Android's first-sync behavior: establish a baseline silently,
-        // rather than notifying about the entire archived feed on a fresh install.
         try { localStorage.setItem(seenKey, JSON.stringify(currentKeys)) } catch { /* Optional notification deduplication. */ }
       } else {
         let priorKeys: string[] | null = null
@@ -83,7 +86,6 @@ export function useEgFeed() {
           priorKeys = Array.isArray(parsed) && parsed.every(key => typeof key === 'string') ? parsed as string[] : null
         } catch { priorKeys = null }
         if (priorKeys === null) {
-          // Treat an unreadable/corrupt marker as a first sync to avoid an alert flood.
           try { localStorage.setItem(seenKey, JSON.stringify(currentKeys)) } catch { /* Optional notification deduplication. */ }
         } else {
           const known = new Set(priorKeys)

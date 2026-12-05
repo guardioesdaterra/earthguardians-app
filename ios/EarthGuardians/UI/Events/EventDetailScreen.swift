@@ -1,3 +1,10 @@
+/**
+ * ios/EarthGuardians/UI/Events/EventDetailScreen.swift
+ * @notes Feed still syncing: shaped skeleton, never a fake error. [near: case .loading:]
+ * @notes Synced but the event is genuinely gone from the feed. [near: case .ready:]
+ * @notes MARK: Detail body [near: @ViewBuilder]
+ * @notes EKEventEditViewController requests its own calendar access prompt. [near: controller.dismiss(animated: true)]
+ */
 import SwiftUI
 import EventKitUI
 import EGCore
@@ -35,7 +42,6 @@ struct EventDetailScreen: View {
                 detail(event)
             } else {
                 switch graph.content.feed {
-                // Feed still syncing: shaped skeleton, never a fake error.
                 case .loading:
                     VStack {
                         EGBackButton { dismiss() }
@@ -63,7 +69,6 @@ struct EventDetailScreen: View {
                     }
                     .padding(.top, 8)
 
-                // Synced but the event is genuinely gone from the feed.
                 case .ready:
                     VStack {
                         EGBackButton { dismiss() }
@@ -87,8 +92,6 @@ struct EventDetailScreen: View {
             EventEditView(event: event)
         }
     }
-
-    // MARK: Detail body
 
     @ViewBuilder
     private func detail(_ event: EgEvent) -> some View {
@@ -192,7 +195,6 @@ private struct EventEditView: UIViewControllerRepresentable {
         let store = EKEventStore()
 
         func eventEditViewController(_ controller: EKEventEditViewController, didCompleteWith action: EKEventEditViewAction) {
-            // EKEventEditViewController requests its own calendar access prompt.
             controller.dismiss(animated: true)
         }
     }

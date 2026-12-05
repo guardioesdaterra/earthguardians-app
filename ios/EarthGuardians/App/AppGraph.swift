@@ -1,3 +1,10 @@
+/**
+ * ios/EarthGuardians/App/AppGraph.swift
+ * @notes / Single shared instance — the app delegate registers the BGTask handler / during launch, which must reach the graph before SwiftUI builds. [near: public static let shared = AppGraph()]
+ * @notes / Mirrors of PrefsRepository state (kept in sync via objectWillChange). [near: @Published public private(set) var mode: ThemeMo]
+ * @notes / Fired after onboarding completes (first sync + Spotlight indexing). [near: public let onboardingCompleted = PassthroughSubj]
+ * @notes Mirror prefs into published state. [near: mode = prefs.mode]
+ */
 import Foundation
 import Combine
 import EGCore
@@ -28,8 +35,6 @@ public final class RouteBus: ObservableObject {
 @MainActor
 public final class AppGraph: ObservableObject {
 
-    /// Single shared instance — the app delegate registers the BGTask handler
-    /// during launch, which must reach the graph before SwiftUI builds.
     public static let shared = AppGraph()
 
     public let content: ContentRepository
@@ -37,11 +42,9 @@ public final class AppGraph: ObservableObject {
     public let notifications: NotificationCoordinator
     public let routeBus = RouteBus()
 
-    /// Mirrors of PrefsRepository state (kept in sync via objectWillChange).
     @Published public private(set) var mode: ThemeMode = .system
     @Published public private(set) var onboarded: Bool?
 
-    /// Fired after onboarding completes (first sync + Spotlight indexing).
     public let onboardingCompleted = PassthroughSubject<Void, Never>()
 
     private var cancellables: Set<AnyCancellable> = []
@@ -51,7 +54,6 @@ public final class AppGraph: ObservableObject {
         content = ContentRepository()
         notifications = NotificationCoordinator(prefs: prefs)
 
-        // Mirror prefs into published state.
         mode = prefs.mode
         onboarded = prefs.onboarded
         prefs.objectWillChange
