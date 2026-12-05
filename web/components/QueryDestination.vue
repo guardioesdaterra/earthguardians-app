@@ -21,6 +21,16 @@ const readerHtml = computed(() => {
   return body || sanitizeStoryHtml(post.value.teaser || '').trim()
 })
 
+// The feed teaser is often the whole article as plain text. Show it above the
+// reader only when the body does not already contain it.
+const showTeaser = computed(() => {
+  const teaser = post.value?.teaser?.trim()
+  if (!teaser) return false
+  const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()
+  const probe = plain(teaser).slice(0, 80)
+  return !probe || !plain(readerHtml.value).includes(probe)
+})
+
 function sectionTitle(url?: string) {
   if (!url) return 'Earth Guardians page'
   try {
@@ -166,7 +176,7 @@ useHead({ title: computed(() => `${title.value} · Earth Guardians`) })
       <img v-if="image" class="story-reader-image" :src="image" :alt="title">
       <span class="card-meta">{{ date }} · Earth Guardians story</span>
       <h1>{{ title }}</h1>
-      <p v-if="post.teaser" class="story-reader-teaser">{{ post.teaser }}</p>
+      <p v-if="showTeaser" class="story-reader-teaser">{{ post.teaser }}</p>
       <div class="reader-controls" role="group" aria-label="Reading text size">
         <span>Text size</span>
         <button type="button" aria-label="Decrease text size" :disabled="readerScale <= 85" @click="readerScale -= 5">A−</button>
