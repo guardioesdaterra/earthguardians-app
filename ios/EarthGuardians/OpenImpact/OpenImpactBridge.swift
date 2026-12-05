@@ -46,9 +46,16 @@ final class OpenImpactBridge: NSObject, WKNavigationDelegate {
         if(!r.ok || t.trimStart().startsWith('<')) return {err:'http-'+r.status};
         return {ok:t};
         """
-        let result = try await webView.callAsyncJavaScript(
-            js, arguments: ["api": OpenImpact.api, "path": path, "body": bodyJson],
-            in: nil, contentWorld: .page)
+        // Completion-handler form on purpose: the async overload pulls in libswiftWebKit, which is missing on newer simulators (dyld crash at launch).
+        let args: [String: Any] = ["api": OpenImpact.api, "path": path, "body": bodyJson]
+        let result: Any? = try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Any?, Error>) in
+            webView.callAsyncJavaScript(js, arguments: args, in: nil, in: .page) { r in
+                switch r {
+                case .success(let v): cont.resume(returning: v)
+                case .failure(let e): cont.resume(throwing: e)
+                }
+            }
+        }
         guard let dict = result as? [String: Any] else { throw OiError.http("bad-result") }
         if let e = dict["err"] as? String { throw e == "not-signed-in" ? OiError.notSignedIn : OiError.http(e) }
         guard let ok = dict["ok"] as? String else { throw OiError.http("empty") }

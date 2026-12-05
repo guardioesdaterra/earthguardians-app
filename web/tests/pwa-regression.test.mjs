@@ -17,6 +17,7 @@ const expectedRoutes = [
   '/notifications',
   '/donate',
   '/openimpact',
+  '/openimpact-explore',
   '/manifest.webmanifest',
 ]
 
