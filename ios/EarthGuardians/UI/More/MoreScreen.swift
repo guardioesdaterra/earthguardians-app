@@ -76,6 +76,8 @@ struct MoreScreen: View {
                     }
                 }
 
+                OpenImpactCard(openURL: openURL)
+
                 if let extras, !extras.isEmpty {
                     SitemapIndexCard(extras: extras, openURL: openURL)
                 } else if extras == nil {
@@ -191,6 +193,45 @@ private struct GroupCard: View {
                     .buttonStyle(PressableStyle())
                 }
             }
+        }
+        .padding(.horizontal, 20)
+    }
+}
+
+// MARK: - Open Impact
+
+/// Opens the PWA's Open Impact screen (saved groups and projects, links out to the live site) in the in-app browser.
+private let openImpactPWAURL = "https://guardioesdaterra.github.io/earthguardians-app/openimpact"
+
+private struct OpenImpactCard: View {
+    @Environment(\.egPalette) private var palette
+    let openURL: (String) -> Void
+
+    var body: some View {
+        GlassCard {
+            Button {
+                UIC.feedback()
+                openURL(openImpactPWAURL)
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Open Impact")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(palette.onBackground)
+                            .lineLimit(1)
+                        Text("Groups and projects (saved copy, links to the live site)")
+                            .font(.system(size: 12))
+                            .foregroundColor(palette.muted)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(palette.muted.opacity(0.7))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
         }
         .padding(.horizontal, 20)
     }

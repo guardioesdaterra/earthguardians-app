@@ -141,6 +141,8 @@ internal fun MoreScreen(
             }
         }
 
+        item { OpenImpactCard(openUrl = openUrl) }
+
         item {
             when (val sm = sitemap) {
                 is org.earthguardians.app.data.model.SitemapUiState.Ready -> {
@@ -275,6 +277,51 @@ private fun GroupCard(
                     modifier = Modifier.size(18.dp),
                 )
             }
+        }
+    }
+}
+
+/** Opens the PWA's Open Impact screen (saved groups and projects, links out to the live site) in the in-app browser. */
+private const val OPEN_IMPACT_PWA_URL = "https://guardioesdaterra.github.io/earthguardians-app/openimpact"
+
+@Composable
+private fun OpenImpactCard(openUrl: (String) -> Unit) {
+    val palette = egPalette
+    val tapHaptic = rememberTapHaptic()
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                tapHaptic()
+                openUrl(OPEN_IMPACT_PWA_URL)
+            },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Open Impact",
+                    color = palette.onBackground,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = "Groups and projects (saved copy, links to the live site)",
+                    color = palette.muted,
+                    fontSize = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = palette.muted,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
